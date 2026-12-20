@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ModularBuildTool v1.0 documentation — Unreal Engine 5.7 plugin by Insane Games Studio." />
+  <title>ModularBuildTool v1.0 Docs — Insane Games Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050608'/%3E%3Cpath d='M16 4L27 10.5V21.5L16 28L5 21.5V10.5Z' fill='none' stroke='%23E87A24' stroke-width='2'/%3E%3Cpath d='M16 4V28M5 10.5L16 17L27 10.5' fill='none' stroke='%234CC2D9' stroke-width='1.5' stroke-opacity='0.85'/%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #050608;
+      --bg-elevated: #0b0d11;
+      --bg-panel: #0f1218;
+      --bg-code: #07090d;
+      --line: #1d222b;
+      --line-strong: #2d3542;
+      --text: #edf1f5;
+      --text-secondary: #98a3b0;
+      --text-muted: #5f6b7a;
+      --accent: #e87a24;
+      --accent-hover: #f28c3b;
+      --accent-soft: rgba(232, 122, 36, 0.12);
+      --cyan: #4cc2d9;
+      --cyan-soft: rgba(76, 194, 217, 0.1);
+      --header-h: 64px;
+      --sidebar-w: 280px;
+      --radius: 3px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-h) + 28px);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Subtle architectural grid background */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
+    }
+
+    /* Ambient wireframe canvas */
+    #blueprint-canvas {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+    }
+
+    /* Scroll reading progress hairline */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent) 82%, var(--cyan) 100%);
+      z-index: 120;
+      transition: width 0.08s linear;
+    }
+
+    /* Top Header */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      background: rgba(5, 6, 8, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .menu-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      background: var(--bg-panel);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .menu-toggle:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transition: opacity 0.2s ease;
+    }
+
+    .brand:hover {
+      opacity: 0.85;
+    }
+
+    .brand-icon {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .header-sep {
+      color: var(--line-strong);
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      user-select: none;
+    }
+
+    .header-product {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .version-pill {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 2px;
+      border: 1px solid rgba(76, 194, 217, 0.35);
+      background: var(--cyan-soft);
+      color: var(--cyan);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-link {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 7px 10px;
+      border-radius: var(--radius);
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+
+    .header-link:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 9px 15px;
+      border-radius: var(--radius);
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #050608;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-pending {
+      background: var(--bg-panel);
+      color: var(--text-secondary);
+      border-color: var(--line-strong);
+    }
+
+    .btn-pending:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--line-strong);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Main Shell */
+    .doc-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      padding-top: var(--header-h);
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: rgba(8, 10, 14, 0.94);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 18px;
+      overflow-y: auto;
+      z-index: 90;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sidebar-search-wrap {
+      position: relative;
+      margin-bottom: 22px;
+    }
+
+    .sidebar-search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .sidebar-search {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 8px 10px 8px 32px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .sidebar-search::placeholder {
+      color: var(--text-muted);
+    }
+
+    .sidebar-search:focus {
+      border-color: var(--cyan);
+    }
+
+    .nav-group {
+      margin-bottom: 22px;
+    }
+
+    .nav-group-label {
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0 10px;
+      margin-bottom: 8px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-link {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-radius: 2px;
+      border-left: 2px solid transparent;
+      transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .nav-link.active {
+      color: var(--text);
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+
+    .nav-num {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      width: 20px;
+      flex-shrink: 0;
+    }
+
+    .nav-link.active .nav-num {
+      color: var(--accent);
+    }
+
+    .nav-empty {
+      display: none;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding: 8px 10px;
+    }
+
+    .sidebar-meta {
+      margin-top: auto;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      gap: 8px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      color: var(--text-muted);
+    }
+
+    .meta-row strong {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      top: var(--header-h);
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 80;
+    }
+
+    /* Main Content Area */
+    .doc-main {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      padding: 40px clamp(20px, 5vw, 64px) 72px;
+      min-width: 0;
+    }
+
+    .doc-container {
+      max-width: 840px;
+      margin: 0 auto;
+    }
+
+    /* Template Status Notice (easy to remove once manual is filled) */
+    .status-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 16px;
+      margin-bottom: 34px;
+      border: 1px solid rgba(232, 122, 36, 0.35);
+      background: rgba(232, 122, 36, 0.06);
+      border-radius: var(--radius);
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 7px;
+      flex-shrink: 0;
+      animation: pulse-dot 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .status-banner strong {
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-right: 6px;
+    }
+
+    /* Hero Title Block */
+    .doc-hero {
+      padding-bottom: 38px;
+      margin-bottom: 44px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      display: inline-block;
+      width: 22px;
+      height: 1px;
+      background: var(--cyan);
+    }
+
+    .doc-title {
+      font-size: clamp(2.1rem, 4.5vw, 3.3rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin-bottom: 16px;
+      color: #ffffff;
+    }
+
+    .doc-title .ver {
+      font-family: var(--mono);
+      font-size: 0.36em;
+      font-weight: 500;
+      color: var(--accent);
+      vertical-align: middle;
+      margin-left: 10px;
+      padding: 4px 8px;
+      border: 1px solid rgba(232, 122, 36, 0.4);
+      background: var(--accent-soft);
+      border-radius: 2px;
+      letter-spacing: 0.04em;
+    }
+
+    .doc-lead {
+      font-size: 1.06rem;
+      color: var(--text-secondary);
+      max-width: 66ch;
+      margin-bottom: 28px;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+      margin-bottom: 26px;
+    }
+
+    .spec-cell {
+      background: var(--bg-elevated);
+      padding: 14px 16px;
+    }
+
+    .spec-label {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .spec-value {
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Sections */
+    .doc-section {
+      position: relative;
+      padding: 10px 0 46px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .doc-section:last-of-type {
+      border-bottom: none;
+    }
+
+    .section-tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .doc-section h2 {
+      font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .anchor-link {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, color 0.2s ease;
+    }
+
+    .doc-section h2:hover .anchor-link,
+    .anchor-link:focus {
+      opacity: 1;
+      color: var(--cyan);
+    }
+
+    .doc-section p {
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      max-width: 72ch;
+    }
+
+    /* CAD Corner Placeholder Box */
+    .placeholder-box {
+      position: relative;
+      background: linear-gradient(180deg, rgba(15, 18, 24, 0.85) 0%, rgba(8, 10, 14, 0.95) 100%);
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 18px 0 8px;
+      transition: border-color 0.25s ease;
+    }
+
+    .placeholder-box:hover {
+      border-color: rgba(76, 194, 217, 0.45);
+    }
+
+    /* CAD corner marks */
+    .placeholder-box::before,
+    .placeholder-box::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+    }
+
+    .placeholder-box::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid var(--accent);
+      border-left: 2px solid var(--accent);
+    }
+
+    .placeholder-box::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid var(--cyan);
+      border-right: 2px solid var(--cyan);
+    }
+
+    .placeholder-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .placeholder-badge {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      border: 1px solid rgba(76, 194, 217, 0.3);
+      padding: 2px 7px;
+      border-radius: 2px;
+    }
+
+    .placeholder-path {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .placeholder-box p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 0;
+    }
+
+    /* Data Table */
+    .doc-table-wrap {
+      overflow-x: auto;
+      margin: 18px 0;
+      border: 1px solid var(--line);
+      background: var(--bg-elevated);
+    }
+
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+
+    .doc-table th,
+    .doc-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    .doc-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .doc-table th {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--bg-panel);
+    }
+
+    .doc-table code {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--cyan);
+      background: rgba(76, 194, 217, 0.08);
+      padding: 2px 5px;
+      border-radius: 2px;
+    }
+
+    .doc-table .muted-cell {
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+    }
+
+    /* Reusable Code Block */
+    .code-block {
+      margin: 18px 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg-code);
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .copy-btn {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--line-strong);
+      border-radius: 2px;
+      padding: 3px 8px;
+      cursor: pointer;
+      transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .copy-btn:hover {
+      color: var(--text);
+      border-color: var(--cyan);
+    }
+
+    .copy-btn.copied {
+      color: #050608;
+      background: var(--cyan);
+      border-color: var(--cyan);
+    }
+
+    .code-block pre {
+      padding: 16px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #cfd8e3;
+    }
+
+    /* Support Box */
+    .support-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 20px 22px;
+      margin-top: 18px;
+      background: var(--bg-panel);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+    }
+
+    .support-info small {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .support-email {
+      font-family: var(--mono);
+      font-size: 0.98rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .support-email:hover {
+      color: var(--cyan);
+    }
+
+    .support-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Footer */
+    .doc-footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .doc-footer a {
+      color: var(--text-secondary);
+      text-decoration: none;
+    }
+
+    .doc-footer a:hover {
+      color: var(--accent);
+    }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Toast feedback */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 200;
+      padding: 11px 16px;
+      background: #0d1117;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      border-radius: var(--radius);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .header-product {
+        display: none;
+      }
+
+      .header-sep {
+        display: none;
+      }
+
+      .sidebar {
+        transform: translateX(-100%);
+        width: min(84vw, 300px);
+        box-shadow: 24px 0 48px rgba(0, 0, 0, 0.7);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-backdrop.open {
+        display: block;
+      }
+
+      .doc-main {
+        margin-left: 0;
+        padding: 28px 18px 60px;
+      }
+
+      .spec-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .site-header {
+        padding: 0 14px;
+      }
+
+      .header-link {
+        display: none;
+      }
+
+      .spec-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .status-dot { animation: none; }
+      #blueprint-canvas { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <canvas id="blueprint-canvas" aria-hidden="true"></canvas>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="site-header">
+    <div class="header-left">
+      <button class="menu-toggle" id="menu-toggle" aria-label="Toggle documentation menu" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <a href="../" class="brand">
+        <svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 3L28 10V22L16 29L4 22V10Z" fill="#0b0d11" stroke="#E87A24" stroke-width="2" />
+          <path d="M16 3V29M4 10L16 17L28 10" fill="none" stroke="#4CC2D9" stroke-width="1.5" stroke-opacity="0.85" />
+        </svg>
+        <span>Insane Games Studio</span>
+      </a>
+
+      <span class="header-sep">/</span>
+      <div class="header-product">
+        <span>ModularBuildTool</span>
+        <span class="version-pill">v1.0</span>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <a href="../" class="header-link">← Home</a>
+      <a href="#" class="btn btn-pending" id="header-fab-btn">Fab [Pending]</a>
+    </div>
+  </header>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="doc-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+      <div class="sidebar-search-wrap">
+        <svg class="sidebar-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="search"
+          class="sidebar-search"
+          id="sidebar-search"
+          placeholder="Filter sections..."
+          aria-label="Filter documentation sections"
+        />
+      </div>
+
+      <nav id="sidebar-nav">
+        <div class="nav-group" data-group>
+          <div class="nav-group-label">Getting Started</div>
+          <ul class="nav-list">
+            <li><a href="#overview" class="nav-link active"><span class="nav-num">00</span>Overview</a></li>
+            <li><a href="#installation" class="nav-link"><span class="nav-num">01</span>Installation &amp; Setup</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-group" data-group>
+          <div class="nav-group-label">Core Workflow</div>
+          <ul class="nav-list">
+            <li><a href="#editor-mode" class="nav-link"><span class="nav-num">02</span>Editor Mode</a></li>
+            <li><a href="#style-dataassets" class="nav-link"><span class="nav-num">03</span>Style DataAssets</a></li>
+            <li><a href="#room-fill" class="nav-link"><span class="nav-num">04</span>Automatic Room Fill</a></li>
+            <li><a href="#hism-instancing" class="nav-link"><span class="nav-num">05</span>HISM Instancing</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-group" data-group>
+          <div class="nav-group-label">Reference</div>
+          <ul class="nav-list">
+            <li><a href="#modules-api" class="nav-link"><span class="nav-num">06</span>Modules &amp; Reference</a></li>
+            <li><a href="#changelog-support" class="nav-link"><span class="nav-num">07</span>Changelog &amp; Support</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-empty" id="nav-empty">No matching sections.</div>
+      </nav>
+
+      <div class="sidebar-meta">
+        <div class="meta-row"><span>Plugin</span><strong>ModularBuildTool</strong></div>
+        <div class="meta-row"><span>Version</span><strong>v1.0</strong></div>
+        <div class="meta-row"><span>Engine</span><strong>UE 5.7 (5.7.0)</strong></div>
+        <div class="meta-row"><span>Category</span><strong>Environment</strong></div>
+      </div>
+    </aside>
+
+    <!-- Main Documentation Body -->
+    <main class="doc-main">
+      <div class="doc-container">
+
+        <!-- Remove this status banner once the final manual content is added -->
+        <div class="status-banner reveal">
+          <span class="status-dot" aria-hidden="true"></span>
+          <div>
+            <strong>Template Active</strong>
+            This documentation structure is live as a preview template. Full manual content will be added shortly.
+          </div>
+        </div>
+
+        <!-- Document Hero -->
+        <div class="doc-hero reveal">
+          <div class="eyebrow">Documentation // Unreal Engine 5.7</div>
+          <h1 class="doc-title">ModularBuildTool<span class="ver">v1.0</span></h1>
+          <p class="doc-lead">
+            Grid-based modular building editor mode using HISM instancing, customizable style DataAssets, and automatic room floor/ceiling fill.
+          </p>
+
+          <div class="spec-grid">
+            <div class="spec-cell">
+              <div class="spec-label">Version</div>
+              <div class="spec-value">1.0</div>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-label">Engine</div>
+              <div class="spec-value">UE 5.7 (5.7.0)</div>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-label">Category</div>
+              <div class="spec-value">Environment</div>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-label">Modules</div>
+              <div class="spec-value">2 (Runtime / Editor)</div>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <a href="#installation" class="btn btn-primary">Start Setup ↓</a>
+            <a href="#changelog-support" class="btn btn-ghost">Support</a>
+            <a href="#" class="btn btn-pending" id="hero-fab-btn">Fab [Pending]</a>
+          </div>
+        </div>
+
+        <!-- 00 // Overview -->
+        <section id="overview" class="doc-section reveal">
+          <div class="section-tag">00 // Overview</div>
+          <h2>Overview <a href="#overview" class="anchor-link" aria-label="Link to Overview">#</a></h2>
+          <p>
+            Official documentation portal for <strong>ModularBuildTool v1.0</strong>, developed by Insane Games Studio for Unreal Engine 5.7 (5.7.0).
+          </p>
+          <div class="placeholder-box">
+            <div class="placeholder-head">
+              <span class="placeholder-badge">Pending Content</span>
+              <span class="placeholder-path">section: overview</span>
+            </div>
+            <p>[Add full plugin introduction, recommended project structure, screenshots or GIF demos, and scope summary here.]</p>
+          </div>
+        </section>
+
+        <!-- 01 // Installation & Setup -->
+        <section id="installation" class="doc-section reveal">
+          <div class="section-tag">01 // Installation &amp; Setup</div>
+          <h2>Installation &amp; Setup <a href="#installation" class="anchor-link" aria-label="Link to Installation and Setup">#</a></h2>
+          <div class="placeholder-box">
+            <div class="placeholder-head">
+              <span class="placeholder-badge">Pending Content</span>
+              <span class="placeholder-path">section: installation</span>
+            </div>
+            <p>[Add installation steps via Fab / Epic Games Launcher, plugin activation steps in Unreal Engine 5.7, and any initial project configuration.]</p>
+          </div>
+        </section>
+
+        <!-- 02 // Editor Mode -->
+        <section id="editor-mode" class="doc-section reveal">
+          <div class="section-tag">02 // Core Workflow</div>
+          <h2>Editor Mode <a href="#editor-mode" class="anchor-link" aria-label="Link to Editor Mode">#</a></h2>
+          <div class="placeholder-box">
+            <div class="placeholder-head">
+              <span class="placeholder-badge">Pending Content</span>
+              <span class="placeholder-path">section: editor-mode</span>
+            </div>
+            <p>[Add instructions for entering the grid-based modular building editor mode, available tools, placement rules, and controls/shortcuts.]</p>
+          </div>
+        </section>
+
+        <!-- 03 // Style DataAssets -->
+        <section id="style-dataassets" class="doc-section reveal">
+          <div class="section-tag">03 // Core Workflow</div>
+          <h2>Style DataAssets <a href="#style-dataassets" class="anchor-link" aria-label="Link to Style DataAssets">#</a></h2>
+          <div class="placeholder-box">
+            <div class="placeholder-head">
+              <span class="placeholder-badge">Pending Content</span>
+              <span class="placeholder-path">section: style-dataassets</span>
+            </div>
+            <p>[Add guide for creating, configuring, and assigning customizable style DataAssets, mesh slot requirements, and material/pivot conventions.]</p>
+          </div>
+        </section>
+
+        <!-- 04 // Automatic Room Fill -->
+        <section id="room-fill" class="doc-section reveal">
+          <div class="section-tag">04 // Core Workflow</div>
+          <h2>Automatic Room Fill <a href="#room-fill" class="anchor-link" aria-label="Link to Automatic Room Fill">#</a></h2>
+          <div class="placeholder-box">
+            <div class="placeholder-head">
+              <span class="placeholder-badge">Pending Content</span>
+              <span class="placeholder-path">section: room-fill</span>
+            </div>
+            <p>[Add documentation explaining how automatic room floor/ceiling fill works, enclosed boundary requirements, and troubleshooting tips.]</p>
+          </div>
+        </section>
+
+        <!-- 05 // HISM Instancing -->
+        <section id="hism-instancing" class="doc-section reveal">
+          <div class="section-tag">05 // Core Workflow</div>
+          <h2>HISM Instancing <a href="#hism-instancing" class="anchor-link" aria-label="Link to HISM Instancing">#</a></h2>
+          <div class="placeholder-box">
+            <div class="placeholder-head">
+              <span class="placeholder-badge">Pending Content</span>
+              <span class="placeholder-path">section: hism-instancing</span>
+            </div>
+            <p>[Add technical notes on HISM instancing behavior, actor hierarchy, packaging/runtime considerations, and best practices.]</p>
+          </div>
+        </section>
+
+        <!-- 06 // Modules & Reference -->
+        <section id="modules-api" class="doc-section reveal">
+          <div class="section-tag">06 // Reference</div>
+          <h2>Modules &amp; Reference <a href="#modules-api" class="anchor-link" aria-label="Link to Modules and Reference">#</a></h2>
+          <p>Confirmed modules included in <strong>ModularBuildTool v1.0</strong>:</p>
+
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Module Name</th>
+                  <th>Type</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>ModularBuildTool</code></td>
+                  <td>Runtime</td>
+                  <td class="muted-cell">[Add runtime module summary here]</td>
+                </tr>
+                <tr>
+                  <td><code>ModularBuildToolEditor</code></td>
+                  <td>Editor</td>
+                  <td class="muted-cell">[Add editor module summary here]</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Reusable snippet block ready for future manual content -->
+          <div class="code-block">
+            <div class="code-head">
+              <span>template-snippet.txt</span>
+              <button class="copy-btn" type="button" data-copy-target="sample-code">Copy</button>
+            </div>
+            <pre id="sample-code">// [Placeholder code block — replace with verified module notes or snippets]</pre>
+          </div>
+        </section>
+
+        <!-- 07 // Changelog & Support -->
+        <section id="changelog-support" class="doc-section reveal">
+          <div class="section-tag">07 // Reference</div>
+          <h2>Changelog &amp; Support <a href="#changelog-support" class="anchor-link" aria-label="Link to Changelog and Support">#</a></h2>
+
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Version</th>
+                  <th>Engine</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>1.0</code></td>
+                  <td>Unreal Engine 5.7 (5.7.0)</td>
+                  <td class="muted-cell">[Add v1.0 release notes here]</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="support-card">
+            <div class="support-info">
+              <small>Direct Support</small>
+              <a href="mailto:info@insanegames.net" class="support-email" id="support-email-text">info@insanegames.net</a>
+            </div>
+            <div class="support-actions">
+              <button class="btn btn-ghost" type="button" data-copy-text="info@insanegames.net">Copy Email</button>
+              <a href="mailto:info@insanegames.net" class="btn btn-primary">Send Email</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="doc-footer">
+          <span>Insane Games Studio · ModularBuildTool v1.0 Docs</span>
+          <span>
+            <a href="../">Studio Home</a> ·
+            <a href="mailto:info@insanegames.net">info@insanegames.net</a>
+          </span>
+        </footer>
+
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      /* =====================================================================
+         CONFIGURATION — Replace [FAB_URL] once your Fab listing is live.
+         Example: const FAB_URL = "https://www.fab.com/listings/...";
+      ===================================================================== */
+      const FAB_URL = "[FAB_URL]";
+
+      // Bind Fab buttons cleanly (no broken 404 while pending)
+      const fabButtons = [
+        document.getElementById("header-fab-btn"),
+        document.getElementById("hero-fab-btn")
+      ].filter(Boolean);
+
+      const isFabLive = FAB_URL && FAB_URL !== "[FAB_URL]" && /^https?:\/\//i.test(FAB_URL);
+
+      fabButtons.forEach((btn) => {
+        if (isFabLive) {
+          btn.href = FAB_URL;
+          btn.target = "_blank";
+          btn.rel = "noopener noreferrer";
+          btn.textContent = "View on Fab ↗";
+          btn.classList.remove("btn-pending");
+          btn.classList.add("btn-primary");
+        } else {
+          btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            showToast("Fab listing is pending publication.");
+          });
+        }
+      });
+
+      // Toast helper
+      const toast = document.getElementById("toast");
+      let toastTimer = null;
+      function showToast(message) {
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+      }
+
+      // Clipboard helper with fallback for file:// preview
+      function copyToClipboard(text, button) {
+        const done = () => {
+          if (button) {
+            const prev = button.textContent;
+            button.textContent = "Copied";
+            button.classList.add("copied");
+            setTimeout(() => {
+              button.textContent = prev;
+              button.classList.remove("copied");
+            }, 1600);
+          }
+          showToast("Copied to clipboard.");
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+        } else {
+          fallbackCopy(text, done);
+        }
+      }
+
+      function fallbackCopy(text, callback) {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        try {
+          document.execCommand("copy");
+          callback();
+        } catch (err) {
+          showToast("Could not copy automatically.");
+        }
+        document.body.removeChild(area);
+      }
+
+      document.querySelectorAll("[data-copy-target]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = document.getElementById(btn.getAttribute("data-copy-target"));
+          if (target) copyToClipboard(target.textContent.trim(), btn);
+        });
+      });
+
+      document.querySelectorAll("[data-copy-text]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          copyToClipboard(btn.getAttribute("data-copy-text"), btn);
+        });
+      });
+
+      // Scroll reading progress bar
+      const progressBar = document.getElementById("scroll-progress");
+      function updateProgress() {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        if (progressBar) progressBar.style.width = pct.toFixed(2) + "%";
+      }
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      window.addEventListener("resize", updateProgress, { passive: true });
+      updateProgress();
+
+      // Mobile sidebar toggle
+      const menuToggle = document.getElementById("menu-toggle");
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebar-backdrop");
+
+      function setMenuOpen(open) {
+        sidebar.classList.toggle("open", open);
+        backdrop.classList.toggle("open", open);
+        menuToggle.setAttribute("aria-expanded", String(open));
+      }
+
+      menuToggle.addEventListener("click", () => setMenuOpen(!sidebar.classList.contains("open")));
+      backdrop.addEventListener("click", () => setMenuOpen(false));
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && sidebar.classList.contains("open")) setMenuOpen(false);
+      });
+
+      const navLinks = Array.from(document.querySelectorAll(".nav-link"));
+      navLinks.forEach((link) => {
+        link.addEventListener("click", () => {
+          if (window.innerWidth <= 960) setMenuOpen(false);
+        });
+      });
+
+      // Sidebar search filter
+      const searchInput = document.getElementById("sidebar-search");
+      const navGroups = Array.from(document.querySelectorAll("[data-group]"));
+      const navEmpty = document.getElementById("nav-empty");
+
+      searchInput.addEventListener("input", () => {
+        const q = searchInput.value.trim().toLowerCase();
+        let totalVisible = 0;
+
+        navGroups.forEach((group) => {
+          let groupVisible = 0;
+          group.querySelectorAll("li").forEach((li) => {
+            const match = !q || li.textContent.toLowerCase().includes(q);
+            li.style.display = match ? "" : "none";
+            if (match) {
+              groupVisible++;
+              totalVisible++;
+            }
+          });
+          group.style.display = groupVisible > 0 ? "" : "none";
+        });
+
+        navEmpty.style.display = totalVisible === 0 ? "block" : "none";
+      });
+
+      // Reveal sections on scroll
+      const reveals = document.querySelectorAll(".reveal");
+      if ("IntersectionObserver" in window) {
+        const revealObserver = new IntersectionObserver(
+          (entries, obs) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+                obs.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+        );
+        reveals.forEach((el) => revealObserver.observe(el));
+      } else {
+        reveals.forEach((el) => el.classList.add("visible"));
+      }
+
+      // Scroll-spy active link in sidebar
+      const sections = Array.from(document.querySelectorAll(".doc-section"));
+      if ("IntersectionObserver" in window && sections.length) {
+        const spyObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const id = entry.target.getAttribute("id");
+                navLinks.forEach((link) => {
+                  link.classList.toggle("active", link.getAttribute("href") === "#" + id);
+                });
+              }
+            });
+          },
+          { rootMargin: "-20% 0px -65% 0px", threshold: 0 }
+        );
+        sections.forEach((sec) => spyObserver.observe(sec));
+      }
+
+      // Subtle animated isometric wireframe canvas (respects reduced motion)
+      const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const canvas = document.getElementById("blueprint-canvas");
+
+      if (canvas && !reduceMotion) {
+        const ctx = canvas.getContext("2d");
+        let w = 0, h = 0, rafId = null, t = 0;
+
+        function resizeCanvas() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          w = window.innerWidth;
+          h = window.innerHeight;
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+          canvas.style.width = w + "px";
+          canvas.style.height = h + "px";
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function drawIsoTile(cx, cy, rx, ry, height, alpha, strokeColor) {
+          ctx.beginPath();
+          // Top diamond
+          ctx.moveTo(cx, cy - ry - height);
+          ctx.lineTo(cx + rx, cy - height);
+          ctx.lineTo(cx, cy + ry - height);
+          ctx.lineTo(cx - rx, cy - height);
+          ctx.closePath();
+          ctx.strokeStyle = strokeColor;
+          ctx.globalAlpha = alpha;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          if (height > 1) {
+            ctx.beginPath();
+            ctx.moveTo(cx - rx, cy - height);
+            ctx.lineTo(cx - rx, cy);
+            ctx.lineTo(cx, cy + ry);
+            ctx.lineTo(cx + rx, cy);
+            ctx.lineTo(cx + rx, cy - height);
+            ctx.moveTo(cx, cy + ry - height);
+            ctx.lineTo(cx, cy + ry);
+            ctx.globalAlpha = alpha * 0.65;
+            ctx.stroke();
+          }
+        }
+
+        function frame() {
+          if (document.hidden) {
+            rafId = requestAnimationFrame(frame);
+            return;
+          }
+          t += 0.008;
+          ctx.clearRect(0, 0, w, h);
+
+          // Draw subtle floating isometric blockout cluster in top-right zone
+          const originX = w - Math.min(w * 0.16, 220);
+          const originY = 230;
+          const rx = 28;
+          const ry = 14;
+          const cols = 5;
+          const rows = 5;
+
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const cx = originX + (c - r) * rx;
+              const cy = originY + (c + r) * ry * 0.95;
+              const wave = Math.sin(t + c * 0.7 + r * 0.55);
+              const elev = Math.max(0, wave) * 26;
+              const isOrange = (c === 2 && r === 1) || (c === 1 && r === 3);
+              const color = isOrange ? "#e87a24" : "#4cc2d9";
+              const alpha = isOrange ? 0.36 : 0.16 + Math.max(0, wave) * 0.1;
+              drawIsoTile(cx, cy, rx * 0.88, ry * 0.88, elev, alpha, color);
+            }
+          }
+
+          ctx.globalAlpha = 1;
+          rafId = requestAnimationFrame(frame);
+        }
+
+        resizeCanvas();
+        window.addEventListener("resize", resizeCanvas, { passive: true });
+        rafId = requestAnimationFrame(frame);
+      }
+    })();
+  </script>
+</body>
+</html>
