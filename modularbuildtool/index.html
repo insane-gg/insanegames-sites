@@ -3,31 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="ModularBuildTool v1.0 documentation — Unreal Engine 5.7 plugin by Insane Games Studio." />
-  <title>ModularBuildTool v1.0 Docs — Insane Games Studio</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050608'/%3E%3Cpath d='M16 4L27 10.5V21.5L16 28L5 21.5V10.5Z' fill='none' stroke='%23E87A24' stroke-width='2'/%3E%3Cpath d='M16 4V28M5 10.5L16 17L27 10.5' fill='none' stroke='%234CC2D9' stroke-width='1.5' stroke-opacity='0.85'/%3E%3C/svg%3E" />
-
+  <title>ModularBuildTool v1.0 — Technical Documentation (Unreal Engine 5.7)</title>
+  <!-- Google Fonts: Anton, Barlow Condensed, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #050608;
-      --bg-elevated: #0b0d11;
-      --bg-panel: #0f1218;
-      --bg-code: #07090d;
-      --line: #1d222b;
-      --line-strong: #2d3542;
-      --text: #edf1f5;
-      --text-secondary: #98a3b0;
-      --text-muted: #5f6b7a;
-      --accent: #e87a24;
-      --accent-hover: #f28c3b;
-      --accent-soft: rgba(232, 122, 36, 0.12);
-      --cyan: #4cc2d9;
-      --cyan-soft: rgba(76, 194, 217, 0.1);
+      --bg-navy: #0B1620;
+      --bg-petrol: #102836;
+      --bg-recessed: #071018;
+      --accent-orange: #E87A24;
+      --accent-orange-hover: #F28B39;
+      --accent-cyan: #4CC2D9;
+      --text-white: #FFFFFF;
+      --text-body: #CBD5E1;
+      --text-muted: #8FA6B8;
+      --border-subtle: rgba(76, 194, 217, 0.22);
+      --border-strong: rgba(76, 194, 217, 0.45);
       --header-h: 64px;
-      --sidebar-w: 280px;
-      --radius: 3px;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --sidebar-w: 268px;
+      --radius: 10px;
+      --font-display: 'Anton', sans-serif;
+      --font-ui: 'Barlow Condensed', sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
     }
 
     *, *::before, *::after {
@@ -38,854 +38,1470 @@
 
     html {
       scroll-behavior: smooth;
-      scroll-padding-top: calc(var(--header-h) + 28px);
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--sans);
-      -webkit-font-smoothing: antialiased;
+      background-color: var(--bg-navy);
+      color: var(--text-body);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.65;
     }
 
     body {
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
       min-height: 100vh;
       overflow-x: hidden;
+      background-color: var(--bg-navy);
+      position: relative;
     }
 
-    /* Subtle architectural grid background */
-    .bg-grid {
+    /* Subtle Blueprint Technical Grid Backdrop */
+    .blueprint-bg {
       position: fixed;
       inset: 0;
+      z-index: -2;
       pointer-events: none;
-      z-index: 0;
-      background-image:
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
-      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
+      background:
+        radial-gradient(circle at 80% 15%, rgba(76, 194, 217, 0.11), transparent 44%),
+        radial-gradient(circle at 12% 10%, rgba(232, 122, 36, 0.08), transparent 36%),
+        linear-gradient(155deg, #0B1620 0%, #0D1D29 55%, #102836 100%);
     }
 
-    /* Ambient wireframe canvas */
-    #blueprint-canvas {
+    .blueprint-grid {
       position: fixed;
-      top: 0;
-      right: 0;
-      width: 100vw;
-      height: 100vh;
+      inset: 0;
+      z-index: -1;
       pointer-events: none;
-      z-index: 0;
-      opacity: 0.45;
+      background-image:
+        linear-gradient(to right, rgba(76, 194, 217, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(76, 194, 217, 0.045) 1px, transparent 1px),
+        linear-gradient(to right, rgba(76, 194, 217, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(76, 194, 217, 0.09) 1px, transparent 1px);
+      background-size: 32px 32px, 32px 32px, 160px 160px, 160px 160px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.95), rgba(0,0,0,0.5));
     }
 
-    /* Scroll reading progress hairline */
-    .scroll-progress {
+    a {
+      color: var(--accent-cyan);
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--text-white);
+    }
+
+    /* Reading Progress Bar */
+    .progress-track {
       position: fixed;
       top: 0;
       left: 0;
-      height: 2px;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent) 0%, var(--accent) 82%, var(--cyan) 100%);
+      right: 0;
+      height: 3px;
       z-index: 120;
+      background: rgba(7, 16, 24, 0.85);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-orange) 0%, var(--accent-cyan) 100%);
       transition: width 0.08s linear;
     }
 
-    /* Top Header */
-    .site-header {
-      position: fixed;
+    /* Sticky Top Technical Bar */
+    .topbar {
+      position: sticky;
       top: 0;
-      left: 0;
-      right: 0;
-      height: var(--header-h);
       z-index: 100;
+      height: var(--header-h);
+      background: rgba(11, 22, 32, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      height: 100%;
+      padding: 0 1.25rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 24px;
-      background: rgba(5, 6, 8, 0.86);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
+      gap: 1rem;
     }
 
-    .header-left {
+    .brand-group {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 0.75rem;
       min-width: 0;
     }
 
-    .menu-toggle {
+    .menu-btn {
       display: none;
       align-items: center;
       justify-content: center;
-      width: 36px;
-      height: 36px;
-      background: var(--bg-panel);
-      border: 1px solid var(--line-strong);
-      border-radius: var(--radius);
-      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-petrol);
+      color: var(--accent-cyan);
       cursor: pointer;
+      font-size: 1.15rem;
     }
 
-    .menu-toggle:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--text);
-      font-weight: 600;
-      font-size: 0.9rem;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      white-space: nowrap;
-      transition: opacity 0.2s ease;
-    }
-
-    .brand:hover {
-      opacity: 0.85;
-    }
-
-    .brand-icon {
-      width: 24px;
-      height: 24px;
-      flex-shrink: 0;
-    }
-
-    .header-sep {
-      color: var(--line-strong);
-      font-family: var(--mono);
-      font-size: 0.95rem;
-      user-select: none;
-    }
-
-    .header-product {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 0.82rem;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .version-pill {
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      letter-spacing: 0.04em;
-      padding: 2px 6px;
-      border-radius: 2px;
-      border: 1px solid rgba(76, 194, 217, 0.35);
-      background: var(--cyan-soft);
-      color: var(--cyan);
-    }
-
-    .header-right {
+    .brand-link {
       display: flex;
-      align-items: center;
-      gap: 12px;
+      align-items: baseline;
+      gap: 0.35rem;
+      white-space: nowrap;
     }
 
-    .header-link {
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      text-decoration: none;
-      padding: 7px 10px;
-      border-radius: var(--radius);
-      transition: color 0.2s ease, background 0.2s ease;
-    }
-
-    .header-link:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.04);
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      font-weight: 600;
+    .brand-white {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
       letter-spacing: 0.03em;
-      padding: 9px 15px;
-      border-radius: var(--radius);
-      text-decoration: none;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-      white-space: nowrap;
+      color: var(--text-white);
+      line-height: 1;
     }
 
-    .btn:active {
-      transform: translateY(1px);
+    .brand-orange {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      letter-spacing: 0.03em;
+      color: var(--accent-orange);
+      line-height: 1;
     }
 
-    .btn-primary {
-      background: var(--accent);
-      color: #050608;
+    .brand-ver {
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      background: rgba(232, 122, 36, 0.18);
+      color: var(--accent-orange);
+      border: 1px solid rgba(232, 122, 36, 0.45);
+      margin-left: 0.25rem;
     }
 
-    .btn-primary:hover {
-      background: var(--accent-hover);
-    }
-
-    .btn-pending {
-      background: var(--bg-panel);
-      color: var(--text-secondary);
-      border-color: var(--line-strong);
-    }
-
-    .btn-pending:hover {
-      border-color: var(--accent);
-      color: var(--text);
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--text);
-      border-color: var(--line-strong);
-    }
-
-    .btn-ghost:hover {
-      border-color: var(--cyan);
-      color: var(--cyan);
-    }
-
-    /* Main Shell */
-    .doc-shell {
+    /* Live Search */
+    .search-wrap {
       position: relative;
-      z-index: 1;
-      display: flex;
-      padding-top: var(--header-h);
-      min-height: 100vh;
+      flex: 1;
+      max-width: 440px;
     }
 
-    /* Sidebar */
-    .sidebar {
-      position: fixed;
-      top: var(--header-h);
-      left: 0;
-      bottom: 0;
-      width: var(--sidebar-w);
-      background: rgba(8, 10, 14, 0.94);
-      border-right: 1px solid var(--line);
-      display: flex;
-      flex-direction: column;
-      padding: 20px 18px;
-      overflow-y: auto;
-      z-index: 90;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .sidebar-search-wrap {
-      position: relative;
-      margin-bottom: 22px;
-    }
-
-    .sidebar-search-icon {
+    .search-icon {
       position: absolute;
-      left: 10px;
+      left: 0.75rem;
       top: 50%;
       transform: translateY(-50%);
-      color: var(--text-muted);
+      width: 16px;
+      height: 16px;
+      color: var(--accent-cyan);
       pointer-events: none;
     }
 
-    .sidebar-search {
+    .search-input {
       width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 8px 10px 8px 32px;
-      color: var(--text);
-      font-family: var(--mono);
-      font-size: 0.78rem;
+      padding: 0.5rem 5.4rem 0.5rem 2.3rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-recessed);
+      color: var(--text-white);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
       outline: none;
-      transition: border-color 0.2s ease;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    .sidebar-search::placeholder {
+    .search-input::placeholder {
       color: var(--text-muted);
     }
 
-    .sidebar-search:focus {
-      border-color: var(--cyan);
+    .search-input:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 2px rgba(76, 194, 217, 0.2);
     }
 
-    .nav-group {
-      margin-bottom: 22px;
+    .search-hints {
+      position: absolute;
+      right: 0.6rem;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
     }
 
-    .nav-group-label {
-      font-family: var(--mono);
-      font-size: 0.67rem;
-      letter-spacing: 0.12em;
+    .search-kbd {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      background: var(--bg-petrol);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 0.1rem 0.35rem;
+      pointer-events: none;
+    }
+
+    .search-clear {
+      display: none;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      padding: 0.1rem 0.25rem;
+    }
+
+    .search-clear:hover {
+      color: var(--text-white);
+    }
+
+    .search-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      max-height: 360px;
+      overflow-y: auto;
+      background: var(--bg-navy);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+      z-index: 110;
+    }
+
+    .search-dropdown.open {
+      display: block;
+    }
+
+    .search-item {
+      display: block;
+      padding: 0.7rem 0.9rem;
+      border-bottom: 1px solid rgba(76, 194, 217, 0.12);
+      transition: background 0.15s;
+    }
+
+    .search-item:last-child {
+      border-bottom: none;
+    }
+
+    .search-item:hover {
+      background: var(--bg-petrol);
+    }
+
+    .search-item-title {
+      font-family: var(--font-ui);
+      font-size: 0.95rem;
+      font-weight: 700;
       text-transform: uppercase;
-      color: var(--text-muted);
-      padding: 0 10px;
-      margin-bottom: 8px;
+      letter-spacing: 0.04em;
+      color: var(--accent-cyan);
     }
 
-    .nav-list {
+    .search-item-snippet {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 0.15rem;
+    }
+
+    .search-empty {
+      padding: 0.85rem 1rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-meta {
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Main Shell */
+    .shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 4.5rem;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 2.25rem;
+      align-items: start;
+    }
+
+    /* Left Sticky Sidebar */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+      max-height: calc(100vh - var(--header-h) - 2.5rem);
+      overflow-y: auto;
+    }
+
+    .sidebar-panel {
+      background: rgba(16, 40, 54, 0.78);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 1.1rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 0.65rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(76, 194, 217, 0.18);
+    }
+
+    .sidebar-label {
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent-cyan);
+    }
+
+    .toc-list {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 0.25rem;
     }
 
-    .nav-link {
-      position: relative;
+    .toc-link {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 7px 10px;
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-      text-decoration: none;
-      border-radius: 2px;
+      gap: 0.6rem;
+      padding: 0.5rem 0.65rem;
       border-left: 2px solid transparent;
-      transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.88rem;
+      color: var(--text-body);
+      transition: all 0.16s ease;
     }
 
-    .nav-link:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.03);
+    .toc-link:hover {
+      color: var(--text-white);
+      background: rgba(76, 194, 217, 0.08);
     }
 
-    .nav-link.active {
-      color: var(--text);
-      background: var(--accent-soft);
-      border-left-color: var(--accent);
+    .toc-link.active {
+      color: var(--text-white);
+      font-weight: 600;
+      border-left-color: var(--accent-orange);
+      background: linear-gradient(90deg, rgba(232, 122, 36, 0.18) 0%, rgba(76, 194, 217, 0.05) 100%);
     }
 
-    .nav-num {
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      width: 20px;
-      flex-shrink: 0;
-    }
-
-    .nav-link.active .nav-num {
-      color: var(--accent);
-    }
-
-    .nav-empty {
-      display: none;
-      font-family: var(--mono);
+    .toc-num {
+      font-family: var(--font-mono);
       font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent-orange);
+      min-width: 1.4rem;
+    }
+
+    .toc-link.active .toc-num {
+      color: var(--accent-cyan);
+    }
+
+    .sidebar-note {
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(76, 194, 217, 0.16);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
       color: var(--text-muted);
-      padding: 8px 10px;
+      letter-spacing: 0.02em;
     }
 
-    .sidebar-meta {
-      margin-top: auto;
-      padding-top: 18px;
-      border-top: 1px solid var(--line);
-      display: grid;
-      gap: 8px;
+    .sidebar-rule {
+      margin-top: 1rem;
+      background: rgba(16, 40, 54, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--accent-orange);
+      border-radius: var(--radius);
+      padding: 0.9rem;
+      font-size: 0.8rem;
+      color: var(--text-body);
+      line-height: 1.5;
     }
 
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: var(--mono);
-      font-size: 0.71rem;
-      color: var(--text-muted);
-    }
-
-    .meta-row strong {
-      color: var(--text-secondary);
-      font-weight: 500;
+    .sidebar-rule-title {
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-orange);
+      margin-bottom: 0.35rem;
     }
 
     .sidebar-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      top: var(--header-h);
-      background: rgba(0, 0, 0, 0.72);
-      z-index: 80;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 105;
     }
 
-    /* Main Content Area */
-    .doc-main {
-      flex: 1;
-      margin-left: var(--sidebar-w);
-      padding: 40px clamp(20px, 5vw, 64px) 72px;
+    .sidebar-backdrop.open {
+      display: block;
+    }
+
+    /* Main Content Column */
+    .main-col {
       min-width: 0;
-    }
-
-    .doc-container {
-      max-width: 840px;
-      margin: 0 auto;
-    }
-
-    /* Template Status Notice (easy to remove once manual is filled) */
-    .status-banner {
       display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 13px 16px;
-      margin-bottom: 34px;
-      border: 1px solid rgba(232, 122, 36, 0.35);
-      background: rgba(232, 122, 36, 0.06);
-      border-radius: var(--radius);
-      font-size: 0.86rem;
-      color: var(--text-secondary);
+      flex-direction: column;
+      gap: 3.5rem;
     }
 
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      margin-top: 7px;
-      flex-shrink: 0;
-      animation: pulse-dot 2.2s ease-in-out infinite;
+    /* Wireframe Corner Reticle Ticks */
+    .reticle {
+      position: relative;
     }
 
-    @keyframes pulse-dot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.85); }
+    .reticle::before,
+    .reticle::after {
+      content: "";
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      pointer-events: none;
+      border-color: var(--accent-cyan);
+      border-style: solid;
+      opacity: 0.65;
     }
 
-    .status-banner strong {
-      color: var(--text);
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      letter-spacing: 0.06em;
+    .reticle::before {
+      top: -1px;
+      left: -1px;
+      border-width: 2px 0 0 2px;
+      border-radius: 4px 0 0 0;
+    }
+
+    .reticle::after {
+      bottom: -1px;
+      right: -1px;
+      border-width: 0 2px 2px 0;
+      border-radius: 0 0 4px 0;
+    }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 78% 45%, rgba(76, 194, 217, 0.14), transparent 50%),
+        linear-gradient(135deg, var(--bg-recessed) 0%, var(--bg-navy) 55%, var(--bg-petrol) 100%);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--accent-orange);
+      border-right: 1px solid rgba(76, 194, 217, 0.45);
+      border-radius: 14px;
+      padding: 2.5rem;
+      box-shadow: -6px 0 24px rgba(232, 122, 36, 0.12), 6px 0 24px rgba(76, 194, 217, 0.1);
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 2.25rem;
+      align-items: center;
+    }
+
+    .hero-title-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 1rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-weight: 400;
       text-transform: uppercase;
-      margin-right: 6px;
+      line-height: 0.9;
+      letter-spacing: 0.01em;
+      text-shadow: 0 8px 26px rgba(0, 0, 0, 0.7);
     }
 
-    /* Hero Title Block */
-    .doc-hero {
-      padding-bottom: 38px;
-      margin-bottom: 44px;
-      border-bottom: 1px solid var(--line);
+    .hero-title .t-white {
+      display: block;
+      font-size: clamp(2.8rem, 5.2vw, 4.4rem);
+      color: var(--text-white);
     }
 
-    .eyebrow {
-      font-family: var(--mono);
-      font-size: 0.73rem;
-      letter-spacing: 0.14em;
+    .hero-title .t-orange {
+      display: block;
+      font-size: clamp(2.8rem, 5.2vw, 4.4rem);
+      color: var(--accent-orange);
+      margin-top: 0.15rem;
+    }
+
+    .hero-version {
+      font-family: var(--font-display);
+      font-size: clamp(3.6rem, 6.8vw, 5.6rem);
+      color: var(--accent-orange);
+      line-height: 0.82;
+      text-shadow: 0 8px 26px rgba(0, 0, 0, 0.7);
+      user-select: none;
+    }
+
+    .hero-tagline {
+      font-size: 1.06rem;
+      color: var(--text-body);
+      max-width: 540px;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: 8px;
+      background: var(--accent-orange);
+      color: var(--bg-recessed);
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.95rem;
       text-transform: uppercase;
-      color: var(--cyan);
-      margin-bottom: 14px;
+      letter-spacing: 0.07em;
+      border: 1px solid var(--accent-orange);
+      cursor: pointer;
+      transition: background 0.18s, transform 0.18s;
+      box-shadow: 0 6px 20px rgba(232, 122, 36, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-orange-hover);
+      color: var(--bg-recessed);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: 8px;
+      background: rgba(16, 40, 54, 0.75);
+      color: var(--accent-cyan);
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      border: 1px solid rgba(76, 194, 217, 0.55);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(76, 194, 217, 0.16);
+      color: var(--text-white);
+      border-color: var(--accent-cyan);
+    }
+
+    /* Pure White Flat Technical Badges (Hero Bottom-Left) */
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .badge-white {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--text-white);
+      color: var(--bg-navy);
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.32rem 0.85rem;
+      border-radius: 4px;
+      line-height: 1;
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-svg-wrap {
       display: flex;
       align-items: center;
-      gap: 10px;
+      justify-content: center;
     }
 
-    .eyebrow::before {
-      content: "";
-      display: inline-block;
-      width: 22px;
-      height: 1px;
-      background: var(--cyan);
+    .hero-svg-wrap svg {
+      width: 100%;
+      max-width: 480px;
+      height: auto;
     }
 
-    .doc-title {
-      font-size: clamp(2.1rem, 4.5vw, 3.3rem);
+    @keyframes ghostPulse {
+      0%, 100% { opacity: 0.9; filter: drop-shadow(0 0 6px rgba(76, 194, 217, 0.6)); }
+      50% { opacity: 0.55; filter: drop-shadow(0 0 13px rgba(76, 194, 217, 0.9)); }
+    }
+
+    .ghost-pulse {
+      animation: ghostPulse 3.2s ease-in-out infinite;
+    }
+
+    /* Section Styling */
+    .doc-section {
+      scroll-margin-top: calc(var(--header-h) + 1.5rem);
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 0.8rem;
+    }
+
+    .section-num {
+      font-family: var(--font-display);
+      font-size: 2.35rem;
+      color: var(--accent-orange);
+      line-height: 1;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(1.75rem, 3vw, 2.25rem);
+      color: var(--text-white);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      line-height: 1.05;
+    }
+
+    .section-intro {
+      color: var(--text-body);
+      font-size: 0.98rem;
+      max-width: 78ch;
+    }
+
+    .subhead {
+      font-family: var(--font-ui);
       font-weight: 700;
-      letter-spacing: -0.03em;
-      line-height: 1.08;
-      margin-bottom: 16px;
-      color: #ffffff;
+      font-size: 1.12rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-cyan);
+      margin-top: 0.4rem;
     }
 
-    .doc-title .ver {
-      font-family: var(--mono);
-      font-size: 0.36em;
+    /* Blueprint Cards */
+    .card {
+      background: rgba(16, 40, 54, 0.76);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+    }
+
+    .card-rim-orange {
+      border-left: 3px solid var(--accent-orange);
+    }
+
+    .card-rim-cyan {
+      border-left: 3px solid var(--accent-cyan);
+    }
+
+    .card-kicker {
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent-orange);
+      margin-bottom: 0.45rem;
+    }
+
+    .card-kicker.cyan {
+      color: var(--accent-cyan);
+    }
+
+    .card p, .card li {
+      font-size: 0.92rem;
+      color: var(--text-body);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    /* Click-to-copy Inline Code Chips */
+    .code-chip {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
       font-weight: 500;
-      color: var(--accent);
-      vertical-align: middle;
-      margin-left: 10px;
-      padding: 4px 8px;
-      border: 1px solid rgba(232, 122, 36, 0.4);
-      background: var(--accent-soft);
-      border-radius: 2px;
+      color: #6CE1F2;
+      background: var(--bg-recessed);
+      border: 1px solid rgba(76, 194, 217, 0.3);
+      border-radius: 5px;
+      padding: 0.08rem 0.38rem;
+      cursor: pointer;
+      display: inline-block;
+      line-height: 1.45;
+      transition: all 0.15s ease;
+      word-break: break-word;
+    }
+
+    .code-chip:hover {
+      background: rgba(76, 194, 217, 0.16);
+      border-color: var(--accent-cyan);
+      color: var(--text-white);
+    }
+
+    .code-chip.orange {
+      color: #F7A05A;
+      border-color: rgba(232, 122, 36, 0.4);
+    }
+
+    .code-chip.orange:hover {
+      background: rgba(232, 122, 36, 0.18);
+      border-color: var(--accent-orange);
+      color: var(--text-white);
+    }
+
+    /* Tactile Keycap */
+    .keycap {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.82rem;
+      color: var(--text-white);
+      background: linear-gradient(180deg, #173547 0%, #0D1F2B 100%);
+      border: 1px solid rgba(76, 194, 217, 0.45);
+      border-bottom: 3px solid var(--accent-orange);
+      border-radius: 6px;
+      padding: 0.2rem 0.55rem;
+      display: inline-flex;
+      align-items: center;
+      line-height: 1.2;
+    }
+
+    /* Clean Technical List */
+    .tech-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .tech-list li {
+      position: relative;
+      padding-left: 1.25rem;
+      font-size: 0.93rem;
+    }
+
+    .tech-list li::before {
+      content: "›";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--accent-cyan);
+      font-weight: 700;
+      font-size: 1.05rem;
+      line-height: 1.45;
+    }
+
+    /* Numbered Timeline Steps (Section 2) */
+    .timeline {
+      position: relative;
+      padding-left: 2.3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 11px;
+      top: 12px;
+      bottom: 12px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-orange), var(--accent-cyan));
+    }
+
+    .step-card {
+      position: relative;
+    }
+
+    .step-badge {
+      position: absolute;
+      left: -2.3rem;
+      top: 1.15rem;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--bg-recessed);
+      border: 2px solid var(--accent-orange);
+      color: var(--accent-orange);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Documentation Real Image Figures (Blueprint Técnico Frame) */
+    .doc-figure {
+      background: var(--bg-petrol);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 0.85rem;
+      position: relative;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .doc-figure:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .fig-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid rgba(76, 194, 217, 0.16);
+    }
+
+    .fig-label {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--accent-cyan);
       letter-spacing: 0.04em;
     }
 
-    .doc-lead {
-      font-size: 1.06rem;
-      color: var(--text-secondary);
-      max-width: 66ch;
-      margin-bottom: 28px;
-    }
-
-    .spec-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 1px;
-      background: var(--line);
-      border: 1px solid var(--line);
-      margin-bottom: 26px;
-    }
-
-    .spec-cell {
-      background: var(--bg-elevated);
-      padding: 14px 16px;
-    }
-
-    .spec-label {
-      font-family: var(--mono);
-      font-size: 0.65rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .spec-value {
-      font-family: var(--mono);
-      font-size: 0.84rem;
-      color: var(--text);
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    /* Sections */
-    .doc-section {
-      position: relative;
-      padding: 10px 0 46px;
-      margin-bottom: 24px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .doc-section:last-of-type {
-      border-bottom: none;
-    }
-
-    .section-tag {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-
-    .doc-section h2 {
-      font-size: clamp(1.35rem, 2.5vw, 1.75rem);
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      color: #ffffff;
-      margin-bottom: 14px;
+    .fig-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 0.5rem;
     }
 
-    .anchor-link {
-      font-family: var(--mono);
-      font-size: 0.9rem;
+    .fig-file {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
       color: var(--text-muted);
-      text-decoration: none;
-      opacity: 0;
-      transition: opacity 0.2s ease, color 0.2s ease;
+      background: var(--bg-recessed);
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      border: 1px solid rgba(76, 194, 217, 0.18);
     }
 
-    .doc-section h2:hover .anchor-link,
-    .anchor-link:focus {
-      opacity: 1;
-      color: var(--cyan);
+    .fig-expand-btn {
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-orange);
+      background: rgba(232, 122, 36, 0.12);
+      border: 1px solid rgba(232, 122, 36, 0.4);
+      border-radius: 4px;
+      padding: 0.18rem 0.55rem;
+      cursor: pointer;
+      transition: all 0.16s;
     }
 
-    .doc-section p {
-      color: var(--text-secondary);
-      margin-bottom: 16px;
-      max-width: 72ch;
+    .fig-expand-btn:hover {
+      background: var(--accent-orange);
+      color: var(--bg-recessed);
     }
 
-    /* CAD Corner Placeholder Box */
-    .placeholder-box {
-      position: relative;
-      background: linear-gradient(180deg, rgba(15, 18, 24, 0.85) 0%, rgba(8, 10, 14, 0.95) 100%);
-      border: 1px dashed var(--line-strong);
-      border-radius: var(--radius);
-      padding: 24px;
-      margin: 18px 0 8px;
-      transition: border-color 0.25s ease;
-    }
-
-    .placeholder-box:hover {
-      border-color: rgba(76, 194, 217, 0.45);
-    }
-
-    /* CAD corner marks */
-    .placeholder-box::before,
-    .placeholder-box::after {
-      content: "";
-      position: absolute;
-      width: 10px;
-      height: 10px;
-      pointer-events: none;
-    }
-
-    .placeholder-box::before {
-      top: -1px;
-      left: -1px;
-      border-top: 2px solid var(--accent);
-      border-left: 2px solid var(--accent);
-    }
-
-    .placeholder-box::after {
-      bottom: -1px;
-      right: -1px;
-      border-bottom: 2px solid var(--cyan);
-      border-right: 2px solid var(--cyan);
-    }
-
-    .placeholder-head {
+    .fig-img-wrap {
+      background: var(--bg-recessed);
+      border: 1px solid rgba(76, 194, 217, 0.18);
+      border-radius: 6px;
+      overflow: hidden;
       display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 180px;
+    }
+
+    .doc-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 540px;
+      object-fit: contain;
+      cursor: zoom-in;
+      transition: transform 0.22s ease;
+    }
+
+    .doc-figure img:hover {
+      transform: scale(1.01);
+    }
+
+    .fig-caption {
+      margin-top: 0.65rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Offline Fallback Card when images/ folder isn't present */
+    .fig-fallback {
+      width: 100%;
+      padding: 2.25rem 1.25rem;
+      text-align: center;
+      background:
+        linear-gradient(to right, rgba(76, 194, 217, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(76, 194, 217, 0.06) 1px, transparent 1px),
+        var(--bg-recessed);
+      background-size: 24px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .fig-fallback-path {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--accent-orange);
+      background: rgba(232, 122, 36, 0.12);
+      border: 1px solid rgba(232, 122, 36, 0.4);
+      padding: 0.2rem 0.65rem;
+      border-radius: 5px;
+    }
+
+    .fig-fallback-title {
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-white);
+    }
+
+    .fig-fallback-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      max-width: 380px;
+    }
+
+    /* Quick Start Checklist */
+    .progress-header {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.6rem;
     }
 
-    .placeholder-badge {
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--cyan);
-      background: var(--cyan-soft);
-      border: 1px solid rgba(76, 194, 217, 0.3);
-      padding: 2px 7px;
-      border-radius: 2px;
+    .qs-count {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent-cyan);
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      padding: 0.18rem 0.55rem;
     }
 
-    .placeholder-path {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: var(--text-muted);
+    .qs-bar-track {
+      height: 8px;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      margin-bottom: 1.25rem;
     }
 
-    .placeholder-box p {
-      font-size: 0.92rem;
-      color: var(--text-secondary);
-      margin-bottom: 0;
+    .qs-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-orange), var(--accent-cyan));
+      transition: width 0.25s ease;
     }
 
-    /* Data Table */
-    .doc-table-wrap {
+    .qs-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.85rem;
+      border-radius: 8px;
+      background: var(--bg-recessed);
+      border: 1px solid rgba(76, 194, 217, 0.16);
+      cursor: pointer;
+      transition: border-color 0.18s;
+    }
+
+    .qs-item:hover {
+      border-color: var(--accent-cyan);
+    }
+
+    .qs-item input[type="checkbox"] {
+      margin-top: 0.25rem;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent-orange);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .qs-item.done {
+      border-color: rgba(76, 194, 217, 0.45);
+      background: rgba(76, 194, 217, 0.06);
+    }
+
+    /* Tables */
+    .table-card {
+      background: rgba(16, 40, 54, 0.76);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .table-scroll {
       overflow-x: auto;
-      margin: 18px 0;
-      border: 1px solid var(--line);
-      background: var(--bg-elevated);
     }
 
-    .doc-table {
+    table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.88rem;
       text-align: left;
+      font-size: 0.9rem;
     }
 
-    .doc-table th,
-    .doc-table td {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--line);
+    thead {
+      background: var(--bg-recessed);
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    th {
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent-cyan);
+      padding: 0.75rem 1rem;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.78rem 1rem;
+      border-bottom: 1px solid rgba(76, 194, 217, 0.1);
+      color: var(--text-body);
       vertical-align: top;
     }
 
-    .doc-table tr:last-child td {
+    tbody tr:last-child td {
       border-bottom: none;
     }
 
-    .doc-table th {
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      letter-spacing: 0.1em;
+    tbody tr:hover {
+      background: rgba(76, 194, 217, 0.05);
+    }
+
+    .pill {
+      display: inline-block;
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.72rem;
       text-transform: uppercase;
-      color: var(--text-muted);
-      background: var(--bg-panel);
+      letter-spacing: 0.06em;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      white-space: nowrap;
     }
 
-    .doc-table code {
-      font-family: var(--mono);
+    .pill-orange {
+      background: rgba(232, 122, 36, 0.2);
+      color: var(--accent-orange);
+      border: 1px solid rgba(232, 122, 36, 0.45);
+    }
+
+    .pill-cyan {
+      background: rgba(76, 194, 217, 0.16);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(76, 194, 217, 0.4);
+    }
+
+    /* Interactive Gizmo Simulator */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    .sim-canvas {
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.5rem;
+    }
+
+    .sim-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .sim-floor-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sim-btn {
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-recessed);
+      color: var(--text-white);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .sim-btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .sim-btn.active {
+      background: var(--accent-orange);
+      color: var(--bg-recessed);
+      border-color: var(--accent-orange);
+    }
+
+    .sim-floor-readout {
+      flex: 1;
+      text-align: center;
+      padding: 0.42rem;
+      border-radius: 6px;
+      background: var(--bg-petrol);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--text-white);
+    }
+
+    .sim-tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.45rem;
+    }
+
+    /* FAQ Filter Chips & Accordions */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .filter-chip {
+      font-family: var(--font-ui);
+      font-weight: 700;
       font-size: 0.82rem;
-      color: var(--cyan);
-      background: rgba(76, 194, 217, 0.08);
-      padding: 2px 5px;
-      border-radius: 2px;
-    }
-
-    .doc-table .muted-cell {
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.35rem 0.8rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-recessed);
       color: var(--text-muted);
-      font-family: var(--mono);
-      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.16s;
     }
 
-    /* Reusable Code Block */
-    .code-block {
-      margin: 18px 0;
-      border: 1px solid var(--line);
+    .filter-chip:hover {
+      color: var(--text-white);
+      border-color: var(--accent-cyan);
+    }
+
+    .filter-chip.active {
+      background: rgba(76, 194, 217, 0.18);
+      color: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+    }
+
+    .accordion-item {
+      background: rgba(16, 40, 54, 0.76);
+      border: 1px solid var(--border-subtle);
       border-radius: var(--radius);
       overflow: hidden;
-      background: var(--bg-code);
     }
 
-    .code-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 14px;
-      background: var(--bg-panel);
-      border-bottom: 1px solid var(--line);
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-
-    .copy-btn {
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      letter-spacing: 0.04em;
+    .accordion-trigger {
+      width: 100%;
+      padding: 1rem 1.2rem;
       background: transparent;
-      color: var(--text-secondary);
-      border: 1px solid var(--line-strong);
-      border-radius: 2px;
-      padding: 3px 8px;
-      cursor: pointer;
-      transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-    }
-
-    .copy-btn:hover {
-      color: var(--text);
-      border-color: var(--cyan);
-    }
-
-    .copy-btn.copied {
-      color: #050608;
-      background: var(--cyan);
-      border-color: var(--cyan);
-    }
-
-    .code-block pre {
-      padding: 16px;
-      overflow-x: auto;
-      font-family: var(--mono);
-      font-size: 0.82rem;
-      line-height: 1.6;
-      color: #cfd8e3;
-    }
-
-    /* Support Box */
-    .support-card {
+      border: none;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-      padding: 20px 22px;
-      margin-top: 18px;
-      background: var(--bg-panel);
-      border: 1px solid var(--line-strong);
-      border-radius: var(--radius);
+      gap: 1rem;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-white);
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 1.08rem;
+      letter-spacing: 0.03em;
+      transition: background 0.16s;
     }
 
-    .support-info small {
-      display: block;
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 4px;
+    .accordion-trigger:hover {
+      background: rgba(76, 194, 217, 0.07);
     }
 
-    .support-email {
-      font-family: var(--mono);
-      font-size: 0.98rem;
-      color: var(--text);
-      text-decoration: none;
+    .accordion-chevron {
+      width: 18px;
+      height: 18px;
+      color: var(--accent-cyan);
+      transition: transform 0.22s ease;
+      flex-shrink: 0;
     }
 
-    .support-email:hover {
-      color: var(--cyan);
+    .accordion-item.open .accordion-chevron {
+      transform: rotate(180deg);
     }
 
-    .support-actions {
+    .accordion-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.24s ease;
+    }
+
+    .accordion-item.open .accordion-panel {
+      grid-template-rows: 1fr;
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    .accordion-body {
+      padding: 0 1.2rem 1.15rem;
+      border-top: 1px solid rgba(76, 194, 217, 0.14);
+      padding-top: 0.9rem;
       display: flex;
-      gap: 8px;
+      flex-direction: column;
+      gap: 0.65rem;
+      font-size: 0.92rem;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(7, 16, 24, 0.94);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-dialog {
+      position: relative;
+      width: 100%;
+      max-width: 1180px;
+      max-height: 92vh;
+      background: var(--bg-navy);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+    }
+
+    .lightbox-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 1.2rem;
+      background: var(--bg-petrol);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .lightbox-title {
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.05em;
+      color: var(--text-white);
+      text-transform: uppercase;
+    }
+
+    .lightbox-meta {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent-cyan);
+    }
+
+    .lightbox-close {
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-white);
+      border-radius: 6px;
+      width: 34px;
+      height: 34px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .lightbox-close:hover {
+      border-color: var(--accent-orange);
+      color: var(--accent-orange);
+    }
+
+    .lightbox-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow: auto;
+      background: var(--bg-recessed);
+      min-height: 260px;
+    }
+
+    .lightbox-stage img {
+      max-width: 100%;
+      max-height: 68vh;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+
+    .lightbox-bottom {
+      display: flex;
       flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 1.2rem;
+      background: var(--bg-petrol);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .lightbox-caption {
+      font-size: 0.86rem;
+      color: var(--text-body);
+    }
+
+    .lightbox-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
     }
 
     /* Footer */
-    .doc-footer {
-      margin-top: 48px;
-      padding-top: 24px;
-      border-top: 1px solid var(--line);
+    .footer {
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-recessed);
+      padding: 2rem 1.25rem;
+    }
+
+    .footer-inner {
+      max-width: 1440px;
+      margin: 0 auto;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
-      font-family: var(--mono);
-      font-size: 0.74rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 0.88rem;
       color: var(--text-muted);
     }
 
-    .doc-footer a {
-      color: var(--text-secondary);
-      text-decoration: none;
-    }
-
-    .doc-footer a:hover {
-      color: var(--accent);
-    }
-
-    /* Reveal animation */
-    .reveal {
-      opacity: 0;
-      transform: translateY(18px);
-      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Toast feedback */
+    /* Toast */
     .toast {
       position: fixed;
-      bottom: 24px;
-      right: 24px;
-      z-index: 200;
-      padding: 11px 16px;
-      background: #0d1117;
-      border: 1px solid var(--accent);
-      color: var(--text);
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      border-radius: var(--radius);
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 220;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      background: var(--bg-navy);
+      border: 1px solid var(--accent-cyan);
+      color: var(--text-white);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
       opacity: 0;
       transform: translateY(12px);
       pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition: all 0.2s ease;
     }
 
     .toast.show {
@@ -893,654 +1509,1244 @@
       transform: translateY(0);
     }
 
-    /* Responsive */
-    @media (max-width: 960px) {
-      .menu-toggle {
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-orange);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .menu-btn {
         display: inline-flex;
       }
 
-      .header-product {
-        display: none;
-      }
-
-      .header-sep {
+      .topbar-meta {
         display: none;
       }
 
       .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 285px;
+        max-height: 100vh;
+        background: var(--bg-navy);
+        border-right: 1px solid var(--border-subtle);
+        padding: 1.25rem;
+        z-index: 115;
         transform: translateX(-100%);
-        width: min(84vw, 300px);
-        box-shadow: 24px 0 48px rgba(0, 0, 0, 0.7);
+        transition: transform 0.22s ease;
       }
 
       .sidebar.open {
         transform: translateX(0);
       }
 
-      .sidebar-backdrop.open {
-        display: block;
+      .hero-grid {
+        grid-template-columns: 1fr;
       }
 
-      .doc-main {
-        margin-left: 0;
-        padding: 28px 18px 60px;
-      }
-
-      .spec-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+      .sim-grid {
+        grid-template-columns: 1fr;
       }
     }
 
-    @media (max-width: 520px) {
-      .site-header {
-        padding: 0 14px;
-      }
-
-      .header-link {
-        display: none;
-      }
-
-      .spec-grid {
+    @media (max-width: 768px) {
+      .grid-3, .grid-2 {
         grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 1.5rem;
+      }
+
+      .search-kbd {
+        display: none;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .reveal { opacity: 1; transform: none; transition: none; }
-      .status-dot { animation: none; }
-      #blueprint-canvas { display: none; }
+      .ghost-pulse { animation: none; }
     }
   </style>
 </head>
 <body>
-  <div class="bg-grid" aria-hidden="true"></div>
-  <canvas id="blueprint-canvas" aria-hidden="true"></canvas>
-  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+  <div class="blueprint-bg" aria-hidden="true"></div>
+  <div class="blueprint-grid" aria-hidden="true"></div>
 
-  <!-- Top Navigation -->
-  <header class="site-header">
-    <div class="header-left">
-      <button class="menu-toggle" id="menu-toggle" aria-label="Toggle documentation menu" aria-expanded="false">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
-      </button>
+  <!-- Reading Progress Bar -->
+  <div class="progress-track" aria-hidden="true">
+    <div id="progressFill" class="progress-fill"></div>
+  </div>
 
-      <a href="../" class="brand">
-        <svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true">
-          <path d="M16 3L28 10V22L16 29L4 22V10Z" fill="#0b0d11" stroke="#E87A24" stroke-width="2" />
-          <path d="M16 3V29M4 10L16 17L28 10" fill="none" stroke="#4CC2D9" stroke-width="1.5" stroke-opacity="0.85" />
-        </svg>
-        <span>Insane Games Studio</span>
-      </a>
-
-      <span class="header-sep">/</span>
-      <div class="header-product">
-        <span>ModularBuildTool</span>
-        <span class="version-pill">v1.0</span>
+  <!-- Sticky Top Technical Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <button id="menuBtn" class="menu-btn" type="button" aria-label="Toggle table of contents" aria-expanded="false">☰</button>
+        <a href="#top" class="brand-link">
+          <span class="brand-white">MODULAR</span>
+          <span class="brand-orange">BUILD TOOL</span>
+          <span class="brand-ver">1.0</span>
+        </a>
       </div>
-    </div>
 
-    <div class="header-right">
-      <a href="../" class="header-link">← Home</a>
-      <a href="#" class="btn btn-pending" id="header-fab-btn">Fab [Pending]</a>
+      <div class="search-wrap" role="search">
+        <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+        </svg>
+        <input id="searchInput" class="search-input" type="search" placeholder="Search docs, properties, shortcuts, FAQ..." autocomplete="off" aria-label="Search documentation" />
+        <div class="search-hints">
+          <span class="search-kbd">/</span>
+          <span class="search-kbd">Ctrl+K</span>
+          <button id="searchClear" class="search-clear" type="button" aria-label="Clear search">✕</button>
+        </div>
+        <div id="searchDropdown" class="search-dropdown" role="listbox" aria-label="Search results"></div>
+      </div>
+
+      <div class="topbar-meta">Blueprint Documentation · UE 5.7</div>
     </div>
   </header>
 
-  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
 
-  <div class="doc-shell">
-    <!-- Left Sidebar -->
-    <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
-      <div class="sidebar-search-wrap">
-        <svg class="sidebar-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input
-          type="search"
-          class="sidebar-search"
-          id="sidebar-search"
-          placeholder="Filter sections..."
-          aria-label="Filter documentation sections"
-        />
+  <!-- Main Layout -->
+  <div id="top" class="shell">
+    <!-- Left Sticky Sidebar TOC -->
+    <aside id="sidebar" class="sidebar" aria-label="Table of contents">
+      <div class="sidebar-panel">
+        <div class="sidebar-header">
+          <span class="sidebar-label">Contents</span>
+          <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);">v1.0</span>
+        </div>
+        <nav>
+          <ul class="toc-list">
+            <li><a href="#sec-1" class="toc-link active"><span class="toc-num">01</span><span>Overview &amp; Requirements</span></a></li>
+            <li><a href="#sec-2" class="toc-link"><span class="toc-num">02</span><span>Installation &amp; Activation</span></a></li>
+            <li><a href="#sec-3" class="toc-link"><span class="toc-num">03</span><span>Quick Start (2 Min)</span></a></li>
+            <li><a href="#sec-4" class="toc-link"><span class="toc-num">04</span><span>Tools &amp; Shortcuts</span></a></li>
+            <li><a href="#sec-5" class="toc-link"><span class="toc-num">05</span><span>Style Configuration</span></a></li>
+            <li><a href="#sec-6" class="toc-link"><span class="toc-num">06</span><span>Best Practices &amp; Limits</span></a></li>
+            <li><a href="#sec-7" class="toc-link"><span class="toc-num">07</span><span>Troubleshooting &amp; FAQ</span></a></li>
+          </ul>
+        </nav>
+        <div class="sidebar-note">Blueprint Documentation · UE 5.7</div>
       </div>
 
-      <nav id="sidebar-nav">
-        <div class="nav-group" data-group>
-          <div class="nav-group-label">Getting Started</div>
-          <ul class="nav-list">
-            <li><a href="#overview" class="nav-link active"><span class="nav-num">00</span>Overview</a></li>
-            <li><a href="#installation" class="nav-link"><span class="nav-num">01</span>Installation &amp; Setup</a></li>
-          </ul>
-        </div>
-
-        <div class="nav-group" data-group>
-          <div class="nav-group-label">Core Workflow</div>
-          <ul class="nav-list">
-            <li><a href="#editor-mode" class="nav-link"><span class="nav-num">02</span>Editor Mode</a></li>
-            <li><a href="#style-dataassets" class="nav-link"><span class="nav-num">03</span>Style DataAssets</a></li>
-            <li><a href="#room-fill" class="nav-link"><span class="nav-num">04</span>Automatic Room Fill</a></li>
-            <li><a href="#hism-instancing" class="nav-link"><span class="nav-num">05</span>HISM Instancing</a></li>
-          </ul>
-        </div>
-
-        <div class="nav-group" data-group>
-          <div class="nav-group-label">Reference</div>
-          <ul class="nav-list">
-            <li><a href="#modules-api" class="nav-link"><span class="nav-num">06</span>Modules &amp; Reference</a></li>
-            <li><a href="#changelog-support" class="nav-link"><span class="nav-num">07</span>Changelog &amp; Support</a></li>
-          </ul>
-        </div>
-
-        <div class="nav-empty" id="nav-empty">No matching sections.</div>
-      </nav>
-
-      <div class="sidebar-meta">
-        <div class="meta-row"><span>Plugin</span><strong>ModularBuildTool</strong></div>
-        <div class="meta-row"><span>Version</span><strong>v1.0</strong></div>
-        <div class="meta-row"><span>Engine</span><strong>UE 5.7 (5.7.0)</strong></div>
-        <div class="meta-row"><span>Category</span><strong>Environment</strong></div>
+      <div class="sidebar-rule">
+        <div class="sidebar-rule-title">v1.0 Core Rule</div>
+        Keep <strong>one DataAsset per modular kit</strong> and assign a unique <code class="code-chip orange" data-copy="PieceId">PieceId</code> to every variant inside the same category.
       </div>
     </aside>
 
-    <!-- Main Documentation Body -->
-    <main class="doc-main">
-      <div class="doc-container">
+    <!-- Main Documentation Content -->
+    <main class="main-col">
 
-        <!-- Remove this status banner once the final manual content is added -->
-        <div class="status-banner reveal">
-          <span class="status-dot" aria-hidden="true"></span>
+      <!-- Asymmetric Hero Section -->
+      <section class="hero reticle" aria-label="ModularBuildTool Overview">
+        <div class="hero-grid">
           <div>
-            <strong>Template Active</strong>
-            This documentation structure is live as a preview template. Full manual content will be added shortly.
+            <div class="hero-title-row">
+              <h1 class="hero-title">
+                <span class="t-white">MODULAR</span>
+                <span class="t-orange">BUILD TOOL</span>
+              </h1>
+              <span class="hero-version" aria-label="Version 1.0">1.0</span>
+            </div>
+
+            <p class="hero-tagline">
+              Grid-based modular building Editor Mode for Unreal Engine — blockout to final production meshes.
+            </p>
+
+            <div class="hero-ctas">
+              <a href="#sec-3" class="btn-primary">Quick Start →</a>
+              <a href="#sec-4" class="btn-secondary">Tools &amp; Shortcuts</a>
+            </div>
+
+            <!-- Pure White Flat Technical Badges (Version-agnostic hero row) -->
+            <div class="hero-badges">
+              <span class="badge-white">C++</span>
+              <span class="badge-white">HISM</span>
+              <span class="badge-white">
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+                  <rect x="0" y="0" width="4.5" height="4.5" rx="0.6" />
+                  <rect x="6.75" y="0" width="4.5" height="4.5" rx="0.6" />
+                  <rect x="13.5" y="0" width="4.5" height="4.5" rx="0.6" />
+                  <rect x="0" y="6.75" width="4.5" height="4.5" rx="0.6" />
+                  <rect x="6.75" y="6.75" width="4.5" height="4.5" rx="0.6" />
+                  <rect x="13.5" y="6.75" width="4.5" height="4.5" rx="0.6" />
+                  <rect x="0" y="13.5" width="4.5" height="4.5" rx="0.6" />
+                  <rect x="6.75" y="13.5" width="4.5" height="4.5" rx="0.6" />
+                  <rect x="13.5" y="13.5" width="4.5" height="4.5" rx="0.6" />
+                </svg>
+                GRID
+              </span>
+            </div>
+          </div>
+
+          <!-- Inline SVG Isometric Two-Story Greybox Blockout Building -->
+          <div class="hero-svg-wrap">
+            <svg viewBox="0 0 520 390" role="img" aria-label="Isometric two-story greybox blockout building with translucent cyan wireframe ghost preview">
+              <defs>
+                <pattern id="greyChecker" width="16" height="16" patternUnits="userSpaceOnUse">
+                  <rect width="16" height="16" fill="#7D8690" />
+                  <rect width="8" height="8" fill="#929BA5" />
+                  <rect x="8" y="8" width="8" height="8" fill="#929BA5" />
+                </pattern>
+                <pattern id="greyCheckerDark" width="16" height="16" patternUnits="userSpaceOnUse">
+                  <rect width="16" height="16" fill="#55606B" />
+                  <rect width="8" height="8" fill="#63707D" />
+                  <rect x="8" y="8" width="8" height="8" fill="#63707D" />
+                </pattern>
+                <linearGradient id="ghostCyanFill" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#4CC2D9" stop-opacity="0.34" />
+                  <stop offset="100%" stop-color="#4CC2D9" stop-opacity="0.12" />
+                </linearGradient>
+                <filter id="cyanBloom" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="3" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- Drafting Floorplan Grid -->
+              <g stroke="#4CC2D9" stroke-opacity="0.2" stroke-width="1">
+                <path d="M40 265 L260 140 L480 265 L260 382 Z" fill="rgba(16,40,54,0.38)" />
+                <line x1="95" y1="234" x2="315" y2="353" />
+                <line x1="150" y1="202" x2="370" y2="324" />
+                <line x1="205" y1="171" x2="425" y2="295" />
+                <line x1="425" y1="234" x2="205" y2="353" />
+                <line x1="370" y1="202" x2="150" y2="324" />
+                <line x1="315" y1="171" x2="95" y2="295" />
+              </g>
+
+              <!-- Ground Floor Slab -->
+              <polygon points="110,260 260,175 410,260 260,345" fill="url(#greyChecker)" stroke="#48535E" stroke-width="1.2" />
+              <polygon points="110,260 260,345 260,356 110,271" fill="#505A64" />
+              <polygon points="260,345 410,260 410,271 260,356" fill="#3C4650" />
+
+              <!-- Back-Left & Back-Right Walls (Floor 0) -->
+              <polygon points="110,260 260,175 260,96 110,181" fill="#6F7984" stroke="#48535E" stroke-width="1" />
+              <polygon points="260,175 410,260 410,181 260,96" fill="#58636E" stroke="#48535E" stroke-width="1" />
+              <polygon points="300,144 340,167 340,196 300,173" fill="#0B1620" stroke="#48535E" stroke-width="1.2" />
+              <polygon points="195,172 225,155 225,196 195,213" fill="#0B1620" stroke="#48535E" stroke-width="1.2" />
+
+              <!-- Second Floor Slab -->
+              <polygon points="110,181 260,96 410,181 260,266" fill="url(#greyChecker)" opacity="0.96" stroke="#48535E" stroke-width="1.2" />
+              <polygon points="215,204 260,178 310,206 265,232" fill="#0B1620" stroke="#48535E" stroke-width="1.2" />
+              <polygon points="110,181 260,266 260,276 110,191" fill="#55606B" />
+              <polygon points="260,266 410,181 410,191 260,276" fill="#3E4852" />
+
+              <!-- Upper Left Wall (Floor 1) -->
+              <polygon points="110,181 260,96 260,22 110,107" fill="#8A949E" stroke="#55606B" stroke-width="1" />
+              <polygon points="145,110 182,89 182,122 145,143" fill="#0B1620" stroke="#55606B" stroke-width="1.2" />
+              <polygon points="205,76 238,57 238,90 205,109" fill="#0B1620" stroke="#55606B" stroke-width="1.2" />
+              <polygon points="110,107 260,22 268,27 118,112" fill="#A8B0B8" />
+
+              <!-- Upper Right Wall (Cutaway) -->
+              <polygon points="260,96 335,139 335,65 260,22" fill="#636E7A" stroke="#48535E" stroke-width="1" />
+              <polygon points="260,22 335,65 327,70 252,27" fill="#9AA4AE" />
+              <polygon points="282,58 315,77 315,107 282,88" fill="#0B1620" stroke="#48535E" stroke-width="1.2" />
+
+              <!-- Front-Left Lower Wall -->
+              <polygon points="110,260 185,302 185,223 110,181" fill="url(#greyCheckerDark)" stroke="#3D4650" stroke-width="1" />
+
+              <!-- Warm Orange Rim Lighting (Left Edges) -->
+              <path d="M110 260 L110 107 L260 22" fill="none" stroke="#E87A24" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" />
+              <!-- Cool Cyan Rim Lighting (Right Edges) -->
+              <path d="M260 22 L335 65 L335 139 L410 181 L410 260" fill="none" stroke="#4CC2D9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
+
+              <!-- Translucent Cyan Wireframe Ghost Preview -->
+              <g class="ghost-pulse" filter="url(#cyanBloom)">
+                <polygon points="335,139 410,181 335,223 260,181" fill="url(#ghostCyanFill)" stroke="#4CC2D9" stroke-width="1.8" />
+                <polygon points="335,139 410,181 410,107 335,65" fill="url(#ghostCyanFill)" stroke="#4CC2D9" stroke-width="2" />
+                <polygon points="355,103 390,123 390,150 355,130" fill="none" stroke="#6CE1F2" stroke-width="1.5" stroke-dasharray="4 3" />
+                <line x1="410" y1="181" x2="442" y2="199" stroke="#E87A24" stroke-width="1.5" stroke-dasharray="4 3" />
+                <circle cx="410" cy="181" r="3.5" fill="#E87A24" />
+                <circle cx="335" cy="139" r="3.2" fill="#4CC2D9" />
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 1: Overview & Requirements -->
+      <section id="sec-1" class="doc-section">
+        <div class="section-head">
+          <div class="section-title-group">
+            <span class="section-num">01</span>
+            <h2 class="section-title">1. Overview &amp; Requirements</h2>
           </div>
         </div>
 
-        <!-- Document Hero -->
-        <div class="doc-hero reveal">
-          <div class="eyebrow">Documentation // Unreal Engine 5.7</div>
-          <h1 class="doc-title">ModularBuildTool<span class="ver">v1.0</span></h1>
-          <p class="doc-lead">
-            Grid-based modular building editor mode using HISM instancing, customizable style DataAssets, and automatic room floor/ceiling fill.
-          </p>
+        <p class="section-intro">
+          ModularBuildTool is a grid-based modular building Editor Mode for Unreal Engine, designed to assemble rooms, interiors, and multi-floor structures quickly—both during blockout and in production with final meshes.
+        </p>
 
-          <div class="spec-grid">
-            <div class="spec-cell">
-              <div class="spec-label">Version</div>
-              <div class="spec-value">1.0</div>
-            </div>
-            <div class="spec-cell">
-              <div class="spec-label">Engine</div>
-              <div class="spec-value">UE 5.7 (5.7.0)</div>
-            </div>
-            <div class="spec-cell">
-              <div class="spec-label">Category</div>
-              <div class="spec-value">Environment</div>
-            </div>
-            <div class="spec-cell">
-              <div class="spec-label">Modules</div>
-              <div class="spec-value">2 (Runtime / Editor)</div>
-            </div>
+        <h3 class="subhead">Focus &amp; Performance</h3>
+        <div class="grid-3">
+          <div class="card card-rim-cyan">
+            <div class="card-kicker cyan">HISM Instancing</div>
+            <p>Combines fast viewport placement with HISM instancing (<code class="code-chip" data-copy="HierarchicalInstancedStaticMeshComponent">HierarchicalInstancedStaticMeshComponent</code>) grouped per mesh inside <code class="code-chip" data-copy="ABuildStructureActor">ABuildStructureActor</code>, keeping draw calls low on complex structures.</p>
           </div>
-
-          <div class="hero-actions">
-            <a href="#installation" class="btn btn-primary">Start Setup ↓</a>
-            <a href="#changelog-support" class="btn btn-ghost">Support</a>
-            <a href="#" class="btn btn-pending" id="hero-fab-btn">Fab [Pending]</a>
+          <div class="card card-rim-orange">
+            <div class="card-kicker">Reusable Catalogs</div>
+            <p>Centralizes piece catalogs and grid dimensions inside <code class="code-chip orange" data-copy="BuildStyleDataAsset">BuildStyleDataAsset</code>, making it easy to reuse kits across actors and levels.</p>
+          </div>
+          <div class="card card-rim-cyan">
+            <div class="card-kicker cyan">State &amp; Undo</div>
+            <p>Preserves tool state across manual saves (<span class="keycap">Ctrl+S</span>) and Autosave, and integrates with the editor's Undo/Redo transaction system.</p>
           </div>
         </div>
 
-        <!-- 00 // Overview -->
-        <section id="overview" class="doc-section reveal">
-          <div class="section-tag">00 // Overview</div>
-          <h2>Overview <a href="#overview" class="anchor-link" aria-label="Link to Overview">#</a></h2>
-          <p>
-            Official documentation portal for <strong>ModularBuildTool v1.0</strong>, developed by Insane Games Studio for Unreal Engine 5.7 (5.7.0).
-          </p>
-          <div class="placeholder-box">
-            <div class="placeholder-head">
-              <span class="placeholder-badge">Pending Content</span>
-              <span class="placeholder-path">section: overview</span>
-            </div>
-            <p>[Add full plugin introduction, recommended project structure, screenshots or GIF demos, and scope summary here.]</p>
+        <h3 class="subhead">Compatibility &amp; Scope (v1.0)</h3>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-kicker">Engine</div>
+            <p>Unreal Engine <strong>5.7</strong> for the initial release (with separate branches and packages planned for 5.8 and 5.9).</p>
           </div>
-        </section>
-
-        <!-- 01 // Installation & Setup -->
-        <section id="installation" class="doc-section reveal">
-          <div class="section-tag">01 // Installation &amp; Setup</div>
-          <h2>Installation &amp; Setup <a href="#installation" class="anchor-link" aria-label="Link to Installation and Setup">#</a></h2>
-          <div class="placeholder-box">
-            <div class="placeholder-head">
-              <span class="placeholder-badge">Pending Content</span>
-              <span class="placeholder-path">section: installation</span>
-            </div>
-            <p>[Add installation steps via Fab / Epic Games Launcher, plugin activation steps in Unreal Engine 5.7, and any initial project configuration.]</p>
+          <div class="card">
+            <div class="card-kicker">Architecture</div>
+            <p>Split into a <strong>Runtime</strong> module (for actors and instanced components) and an <strong>Editor</strong> module (Editor Mode, toolkit, and tools).</p>
           </div>
-        </section>
-
-        <!-- 02 // Editor Mode -->
-        <section id="editor-mode" class="doc-section reveal">
-          <div class="section-tag">02 // Core Workflow</div>
-          <h2>Editor Mode <a href="#editor-mode" class="anchor-link" aria-label="Link to Editor Mode">#</a></h2>
-          <div class="placeholder-box">
-            <div class="placeholder-head">
-              <span class="placeholder-badge">Pending Content</span>
-              <span class="placeholder-path">section: editor-mode</span>
-            </div>
-            <p>[Add instructions for entering the grid-based modular building editor mode, available tools, placement rules, and controls/shortcuts.]</p>
+          <div class="card">
+            <div class="card-kicker">Kit metrics</div>
+            <p>In v1.0, global metrics (<code class="code-chip" data-copy="CellSize">CellSize</code>, <code class="code-chip" data-copy="WallHeight">WallHeight</code>, and <code class="code-chip" data-copy="FloorThickness">FloorThickness</code>) are managed manually per <code class="code-chip" data-copy="BuildStyleDataAsset">BuildStyleDataAsset</code> (with an initial helper from the default wall), so use <strong>one DataAsset per modular kit</strong> and <strong>a unique <code class="code-chip orange" data-copy="PieceId">PieceId</code> per variant</strong>.</p>
           </div>
-        </section>
-
-        <!-- 03 // Style DataAssets -->
-        <section id="style-dataassets" class="doc-section reveal">
-          <div class="section-tag">03 // Core Workflow</div>
-          <h2>Style DataAssets <a href="#style-dataassets" class="anchor-link" aria-label="Link to Style DataAssets">#</a></h2>
-          <div class="placeholder-box">
-            <div class="placeholder-head">
-              <span class="placeholder-badge">Pending Content</span>
-              <span class="placeholder-path">section: style-dataassets</span>
-            </div>
-            <p>[Add guide for creating, configuring, and assigning customizable style DataAssets, mesh slot requirements, and material/pivot conventions.]</p>
+          <div class="card">
+            <div class="card-kicker">Packaging</div>
+            <p>Even with Runtime and Editor separated, always run a test package (<em>Development</em> / <em>Shipping</em>) with your final meshes and collisions before shipping.</p>
           </div>
-        </section>
+        </div>
 
-        <!-- 04 // Automatic Room Fill -->
-        <section id="room-fill" class="doc-section reveal">
-          <div class="section-tag">04 // Core Workflow</div>
-          <h2>Automatic Room Fill <a href="#room-fill" class="anchor-link" aria-label="Link to Automatic Room Fill">#</a></h2>
-          <div class="placeholder-box">
-            <div class="placeholder-head">
-              <span class="placeholder-badge">Pending Content</span>
-              <span class="placeholder-path">section: room-fill</span>
-            </div>
-            <p>[Add documentation explaining how automatic room floor/ceiling fill works, enclosed boundary requirements, and troubleshooting tips.]</p>
+        <div class="card card-rim-cyan">
+          <div class="card-kicker cyan">Prerequisites</div>
+          <ul class="tech-list">
+            <li>An Unreal Engine 5.7 project supporting C++ / editor plugins.</li>
+            <li>Static meshes (<code class="code-chip" data-copy="StaticMesh">StaticMesh</code>) prepared for your kit (walls, doors, windows, and floors); if pivots or axes do not match the grid, you can compensate with <code class="code-chip" data-copy="bAutoAlignBounds">bAutoAlignBounds</code> and <code class="code-chip" data-copy="LocalOffset">LocalOffset</code>.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SECTION 2: Installation & Activation -->
+      <section id="sec-2" class="doc-section">
+        <div class="section-head">
+          <div class="section-title-group">
+            <span class="section-num">02</span>
+            <h2 class="section-title">2. Installation &amp; Activation</h2>
           </div>
-        </section>
+        </div>
 
-        <!-- 05 // HISM Instancing -->
-        <section id="hism-instancing" class="doc-section reveal">
-          <div class="section-tag">05 // Core Workflow</div>
-          <h2>HISM Instancing <a href="#hism-instancing" class="anchor-link" aria-label="Link to HISM Instancing">#</a></h2>
-          <div class="placeholder-box">
-            <div class="placeholder-head">
-              <span class="placeholder-badge">Pending Content</span>
-              <span class="placeholder-path">section: hism-instancing</span>
-            </div>
-            <p>[Add technical notes on HISM instancing behavior, actor hierarchy, packaging/runtime considerations, and best practices.]</p>
+        <p class="section-intro">
+          ModularBuildTool is installed as a standard Unreal Engine plugin and enabled from the editor before you start building.
+        </p>
+
+        <div class="timeline">
+          <div class="card step-card">
+            <span class="step-badge">1</span>
+            <div class="card-kicker">Installation</div>
+            <ul class="tech-list">
+              <li>Copy the <code class="code-chip" data-copy="ModularBuildTool">ModularBuildTool</code> plugin folder into your project's <code class="code-chip" data-copy="Plugins/">Plugins/</code> directory (recommended to keep kits or versions isolated) or into your engine installation's <code class="code-chip" data-copy="Plugins/">Plugins/</code> directory.</li>
+              <li>When upgrading or switching engine branches, close Unreal Editor and clear the plugin's <code class="code-chip orange" data-copy="Binaries">Binaries</code> and <code class="code-chip orange" data-copy="Intermediate">Intermediate</code> folders before compiling.</li>
+              <li>Open the project and build the editor target (<code class="code-chip" data-copy="BuildToolHost">BuildToolHost</code> or your project) if the plugin includes C++ source.</li>
+            </ul>
           </div>
-        </section>
 
-        <!-- 06 // Modules & Reference -->
-        <section id="modules-api" class="doc-section reveal">
-          <div class="section-tag">06 // Reference</div>
-          <h2>Modules &amp; Reference <a href="#modules-api" class="anchor-link" aria-label="Link to Modules and Reference">#</a></h2>
-          <p>Confirmed modules included in <strong>ModularBuildTool v1.0</strong>:</p>
+          <div class="card step-card">
+            <span class="step-badge">2</span>
+            <div class="card-kicker cyan">Activation</div>
+            <ul class="tech-list">
+              <li>In Unreal Editor, go to <strong>Edit &gt; Plugins</strong>, search for <strong>ModularBuildTool</strong>, and enable its checkbox.</li>
+              <li>Restart the editor when prompted to load the <strong>Runtime</strong> and <strong>Editor</strong> modules.</li>
+            </ul>
+          </div>
 
-          <div class="doc-table-wrap">
-            <table class="doc-table">
+          <div class="card step-card">
+            <span class="step-badge">3</span>
+            <div class="card-kicker cyan">Entering Editor Mode</div>
+            <ul class="tech-list">
+              <li>Open the level you want to edit.</li>
+              <li>Open the editor mode selector and choose <strong>ModularBuildTool Editor Mode</strong> to display its panel and viewport tools.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- FIG 2.1: images/image5.png -->
+        <figure class="doc-figure reticle" data-fig-index="0">
+          <div class="fig-meta">
+            <span class="fig-label">FIG 2.1 · INSTALLATION &amp; ACTIVATION</span>
+            <div class="fig-actions">
+              <span class="fig-file">images/image5.png</span>
+              <button type="button" class="fig-expand-btn" data-open-lightbox="0">Click to expand</button>
+            </div>
+          </div>
+          <div class="fig-img-wrap">
+            <img src="images/image5.png" alt="Plugin activation and ModularBuildTool Editor Mode setup inside Unreal Editor." loading="lazy"
+                 data-fig-title="FIG 2.1 · INSTALLATION &amp; ACTIVATION"
+                 data-fig-path="images/image5.png"
+                 data-fig-caption="Plugin activation and ModularBuildTool Editor Mode setup inside Unreal Editor." />
+          </div>
+          <figcaption class="fig-caption">Plugin activation and ModularBuildTool Editor Mode setup inside Unreal Editor.</figcaption>
+        </figure>
+      </section>
+
+      <!-- SECTION 3: Quick Start -->
+      <section id="sec-3" class="doc-section">
+        <div class="section-head">
+          <div class="section-title-group">
+            <span class="section-num">03</span>
+            <h2 class="section-title">3. Quick Start (Your First Building in 2 Minutes)</h2>
+          </div>
+        </div>
+
+        <p class="section-intro">
+          With ModularBuildTool Editor Mode active, you can go from an empty level to a first building with floors and walls in just a few steps.
+        </p>
+
+        <div class="card">
+          <div class="progress-header">
+            <div style="display:flex;align-items:center;gap:0.7rem;">
+              <span class="subhead" style="margin:0;">Interactive Checklist</span>
+              <span id="qsCount" class="qs-count">0 / 6 completed</span>
+            </div>
+            <button id="qsReset" type="button" class="filter-chip">Reset</button>
+          </div>
+          <div class="qs-bar-track"><div id="qsBarFill" class="qs-bar-fill"></div></div>
+
+          <div class="grid-2">
+            <div style="display:flex;flex-direction:column;gap:0.65rem;">
+              <div class="card-kicker">Create the Structure and Style</div>
+              <label class="qs-item">
+                <input type="checkbox" class="qs-check" data-step="1" />
+                <span><strong>1.</strong> Click <code class="code-chip orange" data-copy="+ New Building">+ New Building</code> to spawn a structure actor (<code class="code-chip" data-copy="ABuildStructureActor">ABuildStructureActor</code>) in the level where HISM instances will be grouped.</span>
+              </label>
+              <label class="qs-item">
+                <input type="checkbox" class="qs-check" data-step="2" />
+                <span><strong>2.</strong> Create and assign a style with <code class="code-chip orange" data-copy="+ New Style">+ New Style</code> (or open an existing one with <code class="code-chip" data-copy="Open">Open</code>) to link a <code class="code-chip" data-copy="BuildStyleDataAsset">BuildStyleDataAsset</code> to the structure.</span>
+              </label>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:0.65rem;">
+              <div class="card-kicker cyan">Add Pieces and Build</div>
+              <label class="qs-item">
+                <input type="checkbox" class="qs-check" data-step="3" />
+                <span><strong>3.</strong> Use <code class="code-chip orange" data-copy="+ Add Piece">+ Add Piece</code> to register your base meshes (wall, door, window, and floor) in the active style.</span>
+              </label>
+              <label class="qs-item">
+                <input type="checkbox" class="qs-check" data-step="4" />
+                <span><strong>4.</strong> Select <strong>Floor</strong> and place the base of the first floor on the grid; press <span class="keycap">R</span> if you need to rotate the piece.</span>
+              </label>
+              <label class="qs-item">
+                <input type="checkbox" class="qs-check" data-step="5" />
+                <span><strong>5.</strong> Switch to <strong>Wall</strong> (and <strong>Door</strong> / <strong>Window</strong> for openings) to build the perimeter and interior partitions.</span>
+              </label>
+              <label class="qs-item">
+                <input type="checkbox" class="qs-check" data-step="6" />
+                <span><strong>6.</strong> If you need to undo changes while editing, use <span class="keycap">Ctrl+Z</span> / <span class="keycap">Ctrl+Y</span> and verify that your kit metrics are consistent before moving up a floor.</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- FIG 3.1: images/image4.png -->
+        <figure class="doc-figure reticle" data-fig-index="1">
+          <div class="fig-meta">
+            <span class="fig-label">FIG 3.1 · QUICK START WORKFLOW</span>
+            <div class="fig-actions">
+              <span class="fig-file">images/image4.png</span>
+              <button type="button" class="fig-expand-btn" data-open-lightbox="1">Click to expand</button>
+            </div>
+          </div>
+          <div class="fig-img-wrap">
+            <img src="images/image4.png" alt="Creating a new ABuildStructureActor, assigning a BuildStyleDataAsset, and placing initial modular pieces." loading="lazy"
+                 data-fig-title="FIG 3.1 · QUICK START WORKFLOW"
+                 data-fig-path="images/image4.png"
+                 data-fig-caption="Creating a new ABuildStructureActor, assigning a BuildStyleDataAsset, and placing initial modular pieces." />
+          </div>
+          <figcaption class="fig-caption">Creating a new ABuildStructureActor, assigning a BuildStyleDataAsset, and placing initial modular pieces.</figcaption>
+        </figure>
+      </section>
+
+      <!-- SECTION 4: Tools & Shortcuts Reference -->
+      <section id="sec-4" class="doc-section">
+        <div class="section-head">
+          <div class="section-title-group">
+            <span class="section-num">04</span>
+            <h2 class="section-title">4. Tools &amp; Shortcuts Reference</h2>
+          </div>
+        </div>
+
+        <p class="section-intro">
+          Quick reference for the core actions, floor controls, keyboard shortcuts, and save behavior in ModularBuildTool Editor Mode.
+        </p>
+
+        <h3 class="subhead">Placement &amp; Erase Actions</h3>
+        <div class="grid-3">
+          <div class="card card-rim-cyan">
+            <div class="card-kicker cyan">Wall / Door / Window</div>
+            <p>Place structural elements or openings snapped to the active grid on the <code class="code-chip" data-copy="ABuildStructureActor">ABuildStructureActor</code>.</p>
+          </div>
+          <div class="card card-rim-cyan">
+            <div class="card-kicker cyan">Floor</div>
+            <p>Places floor or ceiling slabs according to the floor height and thickness configured in the style.</p>
+          </div>
+          <div class="card card-rim-orange">
+            <div class="card-kicker">Erase Wall / Erase Floor</div>
+            <p>Remove pieces from their corresponding category without affecting the rest of the structure.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-kicker cyan">Floor Control &amp; Visibility</div>
+            <ul class="tech-list">
+              <li><strong>ActiveFloor (<code class="code-chip" data-copy="-">-</code> / <code class="code-chip" data-copy="+">+</code>):</strong> shifts the working plane up or down to build across multiple levels.</li>
+              <li><strong>Hide upper floors:</strong> temporarily hides floors above <code class="code-chip" data-copy="ActiveFloor">ActiveFloor</code> so you can work comfortably on interiors and layouts.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="card-kicker">Shortcuts &amp; Transactions</div>
+            <ul class="tech-list">
+              <li><strong><span class="keycap">R</span> key:</strong> flips walls, doors, and windows <strong>180°</strong>, and rotates floors <strong>90°</strong>.</li>
+              <li><strong><span class="keycap">Ctrl+Z</span> / <span class="keycap">Ctrl+Y</span>:</strong> undo or redo changes integrated with the editor's transaction history.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card card-rim-cyan">
+          <div class="card-kicker cyan">Save-Safe Workflow &amp; Persistence</div>
+          <p><strong>Manual save (<span class="keycap">Ctrl+S</span>) &amp; Autosave:</strong> preserve the active tool state and let you continue editing without losing mode context.</p>
+        </div>
+
+        <!-- Interactive Gizmo & Floor Simulator -->
+        <div id="gizmoSim" class="card reticle" tabindex="0" aria-label="Interactive Gizmo and Floor Simulator">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:1rem;padding-bottom:0.65rem;border-bottom:1px solid rgba(76,194,217,0.16);">
+            <div>
+              <div class="subhead" style="margin:0;color:var(--text-white);">Interactive Gizmo &amp; Floor Simulator</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);">Step <code class="code-chip" data-copy="ActiveFloor">ActiveFloor</code>, toggle Hide upper floors, or press <span class="keycap" style="font-size:0.72rem;padding:0.1rem 0.4rem;">R</span> while focused here.</div>
+            </div>
+            <span id="simBadge" class="pill pill-orange">Wall · 0° (180° flip)</span>
+          </div>
+
+          <div class="sim-grid">
+            <div class="sim-canvas">
+              <svg viewBox="0 0 480 265" style="width:100%;height:auto;display:block;" role="img" aria-label="Isometric floor level and rotation preview">
+                <g id="simF0">
+                  <polygon points="90,185 240,115 390,185 240,248" fill="#5D6874" stroke="#48535E" />
+                  <polygon points="90,185 240,115 240,62 90,132" fill="#6F7984" stroke="#48535E" />
+                  <polygon points="240,115 390,185 390,132 240,62" fill="#505A64" stroke="#48535E" />
+                </g>
+                <g id="simF1" style="transition:opacity 0.2s;">
+                  <polygon points="90,132 240,62 390,132 240,195" fill="#7D8690" stroke="#48535E" />
+                  <polygon points="90,132 240,62 240,18 90,88" fill="#8A949E" stroke="#55606B" />
+                  <polygon points="240,62 390,132 390,88 240,18" fill="#636E7A" stroke="#48535E" />
+                </g>
+                <g id="simF2" style="transition:opacity 0.2s;">
+                  <polygon points="90,88 240,18 390,88 240,150" fill="rgba(76,194,217,0.12)" stroke="#4CC2D9" stroke-dasharray="4 3" />
+                </g>
+                <g id="simActivePlane" transform="translate(0,0)" style="transition:transform 0.28s ease;">
+                  <polygon points="65,185 240,102 415,185 240,256" fill="rgba(76,194,217,0.08)" stroke="#4CC2D9" stroke-width="1.8" />
+                  <g id="simGhost" transform="translate(240,180)"></g>
+                </g>
+                <text id="simFloorTxt" x="16" y="26" fill="#4CC2D9" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">ACTIVE FLOOR: 0</text>
+              </svg>
+            </div>
+
+            <div class="sim-controls">
+              <div>
+                <div class="card-kicker cyan" style="margin-bottom:0.3rem;">ActiveFloor (- / +)</div>
+                <div class="sim-floor-row">
+                  <button id="simDown" class="sim-btn" type="button" aria-label="Decrease ActiveFloor">-</button>
+                  <div id="simFloorVal" class="sim-floor-readout">0</div>
+                  <button id="simUp" class="sim-btn" type="button" aria-label="Increase ActiveFloor">+</button>
+                </div>
+              </div>
+              <label style="display:flex;align-items:center;gap:0.55rem;font-size:0.88rem;cursor:pointer;">
+                <input id="simHideUpper" type="checkbox" style="width:16px;height:16px;accent-color:var(--accent-cyan);" />
+                <span>Hide upper floors</span>
+              </label>
+              <div>
+                <div class="card-kicker" style="margin-bottom:0.3rem;">Active Piece</div>
+                <div class="sim-tool-grid">
+                  <button class="sim-btn sim-tool active" data-tool="Wall" type="button">Wall</button>
+                  <button class="sim-btn sim-tool" data-tool="Door" type="button">Door</button>
+                  <button class="sim-btn sim-tool" data-tool="Window" type="button">Window</button>
+                  <button class="sim-btn sim-tool" data-tool="Floor" type="button">Floor</button>
+                </div>
+              </div>
+              <button id="simRotate" class="btn-secondary" type="button" style="justify-content:center;width:100%;">Rotate (R)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two-Column Image Gallery: FIG 4.1 (image3.png) & FIG 4.2 (image1.png) -->
+        <div class="grid-2">
+          <figure class="doc-figure reticle" data-fig-index="2">
+            <div class="fig-meta">
+              <span class="fig-label">FIG 4.1 · TOOLS &amp; CONTROLS</span>
+              <div class="fig-actions">
+                <span class="fig-file">images/image3.png</span>
+                <button type="button" class="fig-expand-btn" data-open-lightbox="2">Click to expand</button>
+              </div>
+            </div>
+            <div class="fig-img-wrap">
+              <img src="images/image3.png" alt="Core placement, erase, floor control, and visibility tools in ModularBuildTool Editor Mode." loading="lazy"
+                   data-fig-title="FIG 4.1 · TOOLS &amp; CONTROLS"
+                   data-fig-path="images/image3.png"
+                   data-fig-caption="Core placement, erase, floor control, and visibility tools in ModularBuildTool Editor Mode." />
+            </div>
+            <figcaption class="fig-caption">Core placement, erase, floor control, and visibility tools in ModularBuildTool Editor Mode.</figcaption>
+          </figure>
+
+          <figure class="doc-figure reticle" data-fig-index="3">
+            <div class="fig-meta">
+              <span class="fig-label">FIG 4.2 · PLACEMENT &amp; SHORTCUTS</span>
+              <div class="fig-actions">
+                <span class="fig-file">images/image1.png</span>
+                <button type="button" class="fig-expand-btn" data-open-lightbox="3">Click to expand</button>
+              </div>
+            </div>
+            <div class="fig-img-wrap">
+              <img src="images/image1.png" alt="Viewport placement preview, active grid level, and shortcut-driven orientation workflow." loading="lazy"
+                   data-fig-title="FIG 4.2 · PLACEMENT &amp; SHORTCUTS"
+                   data-fig-path="images/image1.png"
+                   data-fig-caption="Viewport placement preview, active grid level, and shortcut-driven orientation workflow." />
+            </div>
+            <figcaption class="fig-caption">Viewport placement preview, active grid level, and shortcut-driven orientation workflow.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- SECTION 5: Style Configuration -->
+      <section id="sec-5" class="doc-section">
+        <div class="section-head">
+          <div class="section-title-group">
+            <span class="section-num">05</span>
+            <h2 class="section-title">5. Style Configuration (<code class="code-chip" data-copy="BuildStyleDataAsset" style="font-size:0.65em;vertical-align:middle;">BuildStyleDataAsset</code>)</h2>
+          </div>
+        </div>
+
+        <p class="section-intro">
+          BuildStyleDataAsset centralizes the grid dimensions and mesh catalog for a modular kit. In version 1.0, the core rule is to keep one DataAsset per modular kit to avoid scale or height conflicts between pieces.
+        </p>
+
+        <div class="card card-rim-orange">
+          <div class="card-kicker">Core Rule (v1.0)</div>
+          <p>Keep <strong>one DataAsset per modular kit</strong> to avoid scale or height conflicts between pieces.</p>
+        </div>
+
+        <h3 class="subhead">Global Metrics (Manual Management in v1.0)</h3>
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
               <thead>
                 <tr>
-                  <th>Module Name</th>
-                  <th>Type</th>
+                  <th>Property</th>
+                  <th>Description</th>
+                  <th>v1.0 Mode</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code class="code-chip" data-copy="CellSize">CellSize</code></td>
+                  <td>Grid cell size in world units.</td>
+                  <td><span class="pill pill-orange">Manual</span></td>
+                </tr>
+                <tr>
+                  <td><code class="code-chip" data-copy="WallHeight">WallHeight</code></td>
+                  <td>Standard floor or wall height.</td>
+                  <td><span class="pill pill-orange">Manual</span></td>
+                </tr>
+                <tr>
+                  <td><code class="code-chip" data-copy="FloorThickness">FloorThickness</code></td>
+                  <td>Thickness of floor or ceiling slabs.</td>
+                  <td><span class="pill pill-orange">Manual</span></td>
+                </tr>
+                <tr>
+                  <td><code class="code-chip" data-copy="RecalculateMetricsFromDefaultWall">RecalculateMetricsFromDefaultWall</code></td>
+                  <td>Helper action to take an initial reference from the default wall; it does not automatically recalculate metrics based on geometric complexity in v1.0.</td>
+                  <td><span class="pill pill-cyan">Helper</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3 class="subhead">Piece Definitions (<code class="code-chip" data-copy="FBuildPieceDefinition">FBuildPieceDefinition</code>)</h3>
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Property</th>
+                  <th>Status</th>
                   <th>Description</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><code>ModularBuildTool</code></td>
-                  <td>Runtime</td>
-                  <td class="muted-cell">[Add runtime module summary here]</td>
+                  <td><code class="code-chip orange" data-copy="PieceId">PieceId</code></td>
+                  <td><span class="pill pill-orange">Required for Variants</span></td>
+                  <td>Required unique identifier when multiple variants exist within the same category (if left as <code class="code-chip" data-copy="None">None</code>, the system falls back to the default piece).</td>
                 </tr>
                 <tr>
-                  <td><code>ModularBuildToolEditor</code></td>
-                  <td>Editor</td>
-                  <td class="muted-cell">[Add editor module summary here]</td>
+                  <td><code class="code-chip" data-copy="DisplayName">DisplayName</code></td>
+                  <td><span class="pill pill-cyan">Optional</span></td>
+                  <td>Readable name displayed in the editor UI.</td>
+                </tr>
+                <tr>
+                  <td><code class="code-chip" data-copy="Category">Category</code></td>
+                  <td><span class="pill pill-cyan">Required</span></td>
+                  <td>Piece classification (wall, door, window, floor, etc.).</td>
+                </tr>
+                <tr>
+                  <td><code class="code-chip" data-copy="Mesh">Mesh</code></td>
+                  <td><span class="pill pill-cyan">Required</span></td>
+                  <td>Static mesh (<code class="code-chip" data-copy="StaticMesh">StaticMesh</code>) assigned to the entry.</td>
+                </tr>
+                <tr>
+                  <td><code class="code-chip" data-copy="bAutoAlignBounds">bAutoAlignBounds</code></td>
+                  <td><span class="pill pill-cyan">Recommended</span></td>
+                  <td>Adjusts initial alignment based on the mesh's bounds.</td>
+                </tr>
+                <tr>
+                  <td><code class="code-chip" data-copy="LocalOffset">LocalOffset</code></td>
+                  <td><span class="pill pill-cyan">Optional</span></td>
+                  <td>Local position, rotation, or scale offset to fix pivots or axes without re-exporting from your 3D software.</td>
                 </tr>
               </tbody>
             </table>
           </div>
+        </div>
 
-          <!-- Reusable snippet block ready for future manual content -->
-          <div class="code-block">
-            <div class="code-head">
-              <span>template-snippet.txt</span>
-              <button class="copy-btn" type="button" data-copy-target="sample-code">Copy</button>
-            </div>
-            <pre id="sample-code">// [Placeholder code block — replace with verified module notes or snippets]</pre>
-          </div>
-        </section>
-
-        <!-- 07 // Changelog & Support -->
-        <section id="changelog-support" class="doc-section reveal">
-          <div class="section-tag">07 // Reference</div>
-          <h2>Changelog &amp; Support <a href="#changelog-support" class="anchor-link" aria-label="Link to Changelog and Support">#</a></h2>
-
-          <div class="doc-table-wrap">
-            <table class="doc-table">
-              <thead>
-                <tr>
-                  <th>Version</th>
-                  <th>Engine</th>
-                  <th>Notes</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><code>1.0</code></td>
-                  <td>Unreal Engine 5.7 (5.7.0)</td>
-                  <td class="muted-cell">[Add v1.0 release notes here]</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="support-card">
-            <div class="support-info">
-              <small>Direct Support</small>
-              <a href="mailto:info@insanegames.net" class="support-email" id="support-email-text">info@insanegames.net</a>
-            </div>
-            <div class="support-actions">
-              <button class="btn btn-ghost" type="button" data-copy-text="info@insanegames.net">Copy Email</button>
-              <a href="mailto:info@insanegames.net" class="btn btn-primary">Send Email</a>
+        <!-- FIG 5.1: images/image2.png -->
+        <figure class="doc-figure reticle" data-fig-index="4">
+          <div class="fig-meta">
+            <span class="fig-label">FIG 5.1 · BUILDSTYLEDATAASSET</span>
+            <div class="fig-actions">
+              <span class="fig-file">images/image2.png</span>
+              <button type="button" class="fig-expand-btn" data-open-lightbox="4">Click to expand</button>
             </div>
           </div>
-        </section>
+          <div class="fig-img-wrap">
+            <img src="images/image2.png" alt="Global metrics and FBuildPieceDefinition catalog configuration inside BuildStyleDataAsset." loading="lazy"
+                 data-fig-title="FIG 5.1 · BUILDSTYLEDATAASSET"
+                 data-fig-path="images/image2.png"
+                 data-fig-caption="Global metrics and FBuildPieceDefinition catalog configuration inside BuildStyleDataAsset." />
+          </div>
+          <figcaption class="fig-caption">Global metrics and FBuildPieceDefinition catalog configuration inside BuildStyleDataAsset.</figcaption>
+        </figure>
+      </section>
 
-        <!-- Footer -->
-        <footer class="doc-footer">
-          <span>Insane Games Studio · ModularBuildTool v1.0 Docs</span>
-          <span>
-            <a href="../">Studio Home</a> ·
-            <a href="mailto:info@insanegames.net">info@insanegames.net</a>
-          </span>
-        </footer>
+      <!-- SECTION 6: Best Practices & Known Limitations -->
+      <section id="sec-6" class="doc-section">
+        <div class="section-head">
+          <div class="section-title-group">
+            <span class="section-num">06</span>
+            <h2 class="section-title">6. Best Practices &amp; Known Limitations (v1.0)</h2>
+          </div>
+        </div>
 
-      </div>
+        <p class="section-intro">
+          To maintain a stable workflow and avoid visual or collision mismatches when working with ModularBuildTool, keep these recommendations and initial release limits in mind.
+        </p>
+
+        <div class="grid-2">
+          <div class="card card-rim-cyan">
+            <div class="card-kicker cyan">Best Practices</div>
+            <ul class="tech-list">
+              <li><strong>One modular kit = one <code class="code-chip" data-copy="BuildStyleDataAsset">BuildStyleDataAsset</code>:</strong> avoid mixing walls of different heights or widths inside the same DataAsset; create a separate style for each architectural set.</li>
+              <li><strong>Naming and folder organization:</strong> group static meshes, materials, and their <code class="code-chip" data-copy="BuildStyleDataAsset">BuildStyleDataAsset</code> inside one folder per kit (for example, <code class="code-chip" data-copy="Content/Kits/SciFi_Interior/">Content/Kits/SciFi_Interior/</code>) and use clear, descriptive <code class="code-chip" data-copy="PieceId">PieceId</code> values (<code class="code-chip" data-copy="Wall_Plain_A">Wall_Plain_A</code>, <code class="code-chip" data-copy="Wall_Trim_B">Wall_Trim_B</code>).</li>
+              <li><strong>Early packaging check:</strong> even though the plugin separates <strong>Runtime</strong> and <strong>Editor</strong> modules, always run a test package (<em>Development</em> / <em>Shipping</em>) with your final meshes and collisions before publishing your game or scene.</li>
+            </ul>
+          </div>
+
+          <div class="card card-rim-orange">
+            <div class="card-kicker">Known Limitations in v1.0</div>
+            <ul class="tech-list">
+              <li><strong>Manual metrics:</strong> automatic metric recalculation based on geometric mesh complexity is not included in v1.0; <code class="code-chip orange" data-copy="CellSize">CellSize</code>, <code class="code-chip orange" data-copy="WallHeight">WallHeight</code>, and <code class="code-chip orange" data-copy="FloorThickness">FloorThickness</code> are configured manually per style (using <code class="code-chip" data-copy="RecalculateMetricsFromDefaultWall">RecalculateMetricsFromDefaultWall</code> only as an initial reference).</li>
+              <li><strong><code class="code-chip orange" data-copy="PieceId">PieceId</code> dependency for variants:</strong> when multiple pieces share the same category and any entry leaves <code class="code-chip orange" data-copy="PieceId">PieceId</code> as <code class="code-chip" data-copy="None">None</code>, the editor falls back to the default piece instead of selecting the expected variant.</li>
+              <li><strong>Non-standard pivots:</strong> meshes exported with offset axes or pivots require enabling <code class="code-chip" data-copy="bAutoAlignBounds">bAutoAlignBounds</code> or manually compensating with <code class="code-chip" data-copy="LocalOffset">LocalOffset</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 7: Troubleshooting & FAQ -->
+      <section id="sec-7" class="doc-section">
+        <div class="section-head">
+          <div class="section-title-group">
+            <span class="section-num">07</span>
+            <h2 class="section-title">7. Troubleshooting &amp; FAQ</h2>
+          </div>
+        </div>
+
+        <p class="section-intro">
+          Quick fixes for the most common issues when configuring kits or editing structures with ModularBuildTool v1.0.
+        </p>
+
+        <div class="filter-row" role="tablist" aria-label="Filter FAQ by category">
+          <button type="button" class="filter-chip active" data-faq-filter="All">All</button>
+          <button type="button" class="filter-chip" data-faq-filter="Metrics & Alignment">Metrics &amp; Alignment</button>
+          <button type="button" class="filter-chip" data-faq-filter="Variants">Variants</button>
+          <button type="button" class="filter-chip" data-faq-filter="Pivots">Pivots</button>
+          <button type="button" class="filter-chip" data-faq-filter="Shortcuts">Shortcuts</button>
+        </div>
+
+        <div id="faqList" style="display:flex;flex-direction:column;gap:0.75rem;">
+          <div class="accordion-item open" data-faq-cat="Metrics & Alignment">
+            <button type="button" class="accordion-trigger" aria-expanded="true">
+              <span>Doors, windows, or ceilings are misaligned</span>
+              <svg class="accordion-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+            </button>
+            <div class="accordion-panel">
+              <div class="accordion-inner">
+                <div class="accordion-body">
+                  <p><span class="pill pill-orange" style="margin-right:0.45rem;">Common cause</span> The style's global metrics do not match the mesh's actual dimensions, or pieces from different kits are mixed together.</p>
+                  <p><span class="pill pill-cyan" style="margin-right:0.45rem;">Solution</span> Manually check and adjust <code class="code-chip" data-copy="CellSize">CellSize</code>, <code class="code-chip" data-copy="WallHeight">WallHeight</code>, and <code class="code-chip" data-copy="FloorThickness">FloorThickness</code> in your <code class="code-chip" data-copy="BuildStyleDataAsset">BuildStyleDataAsset</code> (you can use <code class="code-chip" data-copy="RecalculateMetricsFromDefaultWall">RecalculateMetricsFromDefaultWall</code> as a starting point). If pieces come from sets with different measurements, separate them into another DataAsset.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item" data-faq-cat="Variants">
+            <button type="button" class="accordion-trigger" aria-expanded="false">
+              <span>Clicking a variant selects a different piece</span>
+              <svg class="accordion-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+            </button>
+            <div class="accordion-panel">
+              <div class="accordion-inner">
+                <div class="accordion-body">
+                  <p><span class="pill pill-orange" style="margin-right:0.45rem;">Common cause</span> Multiple entries within the same category leave <code class="code-chip orange" data-copy="PieceId">PieceId</code> empty (<code class="code-chip" data-copy="None">None</code>) or duplicated.</p>
+                  <p><span class="pill pill-cyan" style="margin-right:0.45rem;">Solution</span> Assign a <strong>unique</strong> <code class="code-chip orange" data-copy="PieceId">PieceId</code> to each variant inside <code class="code-chip" data-copy="FBuildPieceDefinition">FBuildPieceDefinition</code> (for example, <code class="code-chip" data-copy="Wall_A">Wall_A</code>, <code class="code-chip" data-copy="Wall_B">Wall_B</code>) and save the DataAsset.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item" data-faq-cat="Pivots">
+            <button type="button" class="accordion-trigger" aria-expanded="false">
+              <span>A piece spawns rotated 90° or sunk into the floor</span>
+              <svg class="accordion-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+            </button>
+            <div class="accordion-panel">
+              <div class="accordion-inner">
+                <div class="accordion-body">
+                  <p><span class="pill pill-orange" style="margin-right:0.45rem;">Common cause</span> The mesh was exported from your 3D software with a different pivot or forward axis than the grid expects.</p>
+                  <p><span class="pill pill-cyan" style="margin-right:0.45rem;">Solution</span> Check <code class="code-chip" data-copy="bAutoAlignBounds">bAutoAlignBounds</code> and use <code class="code-chip" data-copy="LocalOffset">LocalOffset</code> in the piece definition to adjust position, rotation, or scale without re-exporting the mesh.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item" data-faq-cat="Shortcuts">
+            <button type="button" class="accordion-trigger" aria-expanded="false">
+              <span>The <code class="code-chip orange" data-copy="R">R</code> key does not appear to do anything</span>
+              <svg class="accordion-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+            </button>
+            <div class="accordion-panel">
+              <div class="accordion-inner">
+                <div class="accordion-body">
+                  <p><span class="pill pill-orange" style="margin-right:0.45rem;">Common cause</span> The Viewport does not have keyboard focus, or the selected piece is completely symmetrical.</p>
+                  <p><span class="pill pill-cyan" style="margin-right:0.45rem;">Solution</span> Click inside the Viewport before pressing <span class="keycap">R</span>, and remember that walls, doors, and windows flip <strong>180°</strong> (if the mesh is symmetrical on both sides, no visual change will be noticeable), while floors rotate <strong>90°</strong>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>ModularBuildTool v1.0 · Unreal Engine 5.7 Editor Mode Documentation</span>
+      <a href="#top" class="btn-secondary" style="padding:0.42rem 0.9rem;font-size:0.82rem;">↑ Back to top</a>
+    </div>
+  </footer>
+
+  <!-- Full-Screen Lightbox Modal -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot viewer">
+    <div class="lightbox-dialog">
+      <div class="lightbox-top">
+        <div>
+          <div id="lbTitle" class="lightbox-title">FIG 2.1</div>
+          <div id="lbMeta" class="lightbox-meta">images/image5.png</div>
+        </div>
+        <button id="lbClose" class="lightbox-close" type="button" aria-label="Close lightbox">✕</button>
+      </div>
+      <div id="lbStage" class="lightbox-stage">
+        <img id="lbImg" src="" alt="" />
+      </div>
+      <div class="lightbox-bottom">
+        <span id="lbCaption" class="lightbox-caption"></span>
+        <div class="lightbox-nav">
+          <button id="lbPrev" class="btn-secondary" type="button" style="padding:0.38rem 0.85rem;font-size:0.82rem;">← Prev</button>
+          <button id="lbNext" class="btn-secondary" type="button" style="padding:0.38rem 0.85rem;font-size:0.82rem;">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toastText">Copied!</span>
+  </div>
 
   <script>
     (function () {
-      /* =====================================================================
-         CONFIGURATION — Replace [FAB_URL] once your Fab listing is live.
-         Example: const FAB_URL = "https://www.fab.com/listings/...";
-      ===================================================================== */
-      const FAB_URL = "[FAB_URL]";
-
-      // Bind Fab buttons cleanly (no broken 404 while pending)
-      const fabButtons = [
-        document.getElementById("header-fab-btn"),
-        document.getElementById("hero-fab-btn")
-      ].filter(Boolean);
-
-      const isFabLive = FAB_URL && FAB_URL !== "[FAB_URL]" && /^https?:\/\//i.test(FAB_URL);
-
-      fabButtons.forEach((btn) => {
-        if (isFabLive) {
-          btn.href = FAB_URL;
-          btn.target = "_blank";
-          btn.rel = "noopener noreferrer";
-          btn.textContent = "View on Fab ↗";
-          btn.classList.remove("btn-pending");
-          btn.classList.add("btn-primary");
-        } else {
-          btn.addEventListener("click", (e) => {
-            e.preventDefault();
-            showToast("Fab listing is pending publication.");
-          });
-        }
-      });
+      'use strict';
 
       // Toast helper
-      const toast = document.getElementById("toast");
+      const toastEl = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
       let toastTimer = null;
-      function showToast(message) {
-        if (!toast) return;
-        toast.textContent = message;
-        toast.classList.add("show");
+
+      function showToast(msg) {
+        if (!toastEl || !toastText) return;
+        toastText.textContent = msg;
+        toastEl.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1900);
       }
 
-      // Clipboard helper with fallback for file:// preview
-      function copyToClipboard(text, button) {
-        const done = () => {
-          if (button) {
-            const prev = button.textContent;
-            button.textContent = "Copied";
-            button.classList.add("copied");
-            setTimeout(() => {
-              button.textContent = prev;
-              button.classList.remove("copied");
-            }, 1600);
-          }
-          showToast("Copied to clipboard.");
-        };
-
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
-        } else {
-          fallbackCopy(text, done);
-        }
-      }
-
-      function fallbackCopy(text, callback) {
-        const area = document.createElement("textarea");
-        area.value = text;
-        area.style.position = "fixed";
-        area.style.opacity = "0";
-        document.body.appendChild(area);
-        area.select();
+      // Click-to-copy chips
+      function copyText(value) {
         try {
-          document.execCommand("copy");
-          callback();
-        } catch (err) {
-          showToast("Could not copy automatically.");
+          const ta = document.createElement('textarea');
+          ta.value = value;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Copied: ' + value);
+        } catch (e) {
+          showToast('Copy unavailable');
         }
-        document.body.removeChild(area);
       }
 
-      document.querySelectorAll("[data-copy-target]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const target = document.getElementById(btn.getAttribute("data-copy-target"));
-          if (target) copyToClipboard(target.textContent.trim(), btn);
+      document.querySelectorAll('.code-chip[data-copy]').forEach(chip => {
+        chip.title = 'Click to copy';
+        chip.addEventListener('click', (e) => {
+          e.stopPropagation();
+          copyText(chip.getAttribute('data-copy'));
         });
       });
 
-      document.querySelectorAll("[data-copy-text]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          copyToClipboard(btn.getAttribute("data-copy-text"), btn);
-        });
-      });
+      // Reading Progress Bar & IntersectionObserver Scroll-Spy
+      const progressFill = document.getElementById('progressFill');
+      const sections = Array.from(document.querySelectorAll('section.doc-section'));
+      const tocLinks = Array.from(document.querySelectorAll('.toc-link'));
 
-      // Scroll reading progress bar
-      const progressBar = document.getElementById("scroll-progress");
-      function updateProgress() {
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
-        if (progressBar) progressBar.style.width = pct.toFixed(2) + "%";
-      }
-      window.addEventListener("scroll", updateProgress, { passive: true });
-      window.addEventListener("resize", updateProgress, { passive: true });
-      updateProgress();
+      window.addEventListener('scroll', () => {
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        if (progressFill && docH > 0) {
+          progressFill.style.width = Math.min(100, (window.scrollY / docH) * 100) + '%';
+        }
+      }, { passive: true });
 
-      // Mobile sidebar toggle
-      const menuToggle = document.getElementById("menu-toggle");
-      const sidebar = document.getElementById("sidebar");
-      const backdrop = document.getElementById("sidebar-backdrop");
-
-      function setMenuOpen(open) {
-        sidebar.classList.toggle("open", open);
-        backdrop.classList.toggle("open", open);
-        menuToggle.setAttribute("aria-expanded", String(open));
-      }
-
-      menuToggle.addEventListener("click", () => setMenuOpen(!sidebar.classList.contains("open")));
-      backdrop.addEventListener("click", () => setMenuOpen(false));
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && sidebar.classList.contains("open")) setMenuOpen(false);
-      });
-
-      const navLinks = Array.from(document.querySelectorAll(".nav-link"));
-      navLinks.forEach((link) => {
-        link.addEventListener("click", () => {
-          if (window.innerWidth <= 960) setMenuOpen(false);
-        });
-      });
-
-      // Sidebar search filter
-      const searchInput = document.getElementById("sidebar-search");
-      const navGroups = Array.from(document.querySelectorAll("[data-group]"));
-      const navEmpty = document.getElementById("nav-empty");
-
-      searchInput.addEventListener("input", () => {
-        const q = searchInput.value.trim().toLowerCase();
-        let totalVisible = 0;
-
-        navGroups.forEach((group) => {
-          let groupVisible = 0;
-          group.querySelectorAll("li").forEach((li) => {
-            const match = !q || li.textContent.toLowerCase().includes(q);
-            li.style.display = match ? "" : "none";
-            if (match) {
-              groupVisible++;
-              totalVisible++;
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              const id = entry.target.getAttribute('id');
+              tocLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + id));
             }
           });
-          group.style.display = groupVisible > 0 ? "" : "none";
-        });
+        }, { rootMargin: '-20% 0px -65% 0px', threshold: 0.01 });
+        sections.forEach(s => observer.observe(s));
+      }
 
-        navEmpty.style.display = totalVisible === 0 ? "block" : "none";
+      // Mobile Sidebar Drawer
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      const menuBtn = document.getElementById('menuBtn');
+
+      function setDrawer(open) {
+        if (!sidebar || !backdrop || !menuBtn) return;
+        sidebar.classList.toggle('open', open);
+        backdrop.classList.toggle('open', open);
+        menuBtn.setAttribute('aria-expanded', String(open));
+      }
+      menuBtn?.addEventListener('click', () => setDrawer(!sidebar.classList.contains('open')));
+      backdrop?.addEventListener('click', () => setDrawer(false));
+      tocLinks.forEach(l => l.addEventListener('click', () => setDrawer(false)));
+
+      // Live Search
+      const searchInput = document.getElementById('searchInput');
+      const searchClear = document.getElementById('searchClear');
+      const searchDropdown = document.getElementById('searchDropdown');
+
+      const searchIndex = sections.map(sec => ({
+        id: sec.id,
+        title: (sec.querySelector('.section-title')?.innerText || sec.id).trim(),
+        text: sec.innerText.replace(/\s+/g, ' ').trim()
+      }));
+
+      function runSearch(qRaw) {
+        const q = qRaw.trim().toLowerCase();
+        if (searchClear) searchClear.style.display = q ? 'inline-block' : 'none';
+        if (!q) {
+          searchDropdown?.classList.remove('open');
+          return;
+        }
+        const matches = searchIndex.filter(it =>
+          it.title.toLowerCase().includes(q) || it.text.toLowerCase().includes(q)
+        );
+        if (!searchDropdown) return;
+        if (matches.length === 0) {
+          searchDropdown.innerHTML = `<div class="search-empty">No results for "<strong>${qRaw}</strong>"</div>`;
+        } else {
+          searchDropdown.innerHTML = matches.map(m => {
+            const idx = m.text.toLowerCase().indexOf(q);
+            const snippet = idx >= 0 ? m.text.slice(Math.max(0, idx - 32), idx + 82) + '…' : m.text.slice(0, 90) + '…';
+            return `<a href="#${m.id}" class="search-item">
+              <div class="search-item-title">${m.title}</div>
+              <div class="search-item-snippet">${snippet}</div>
+            </a>`;
+          }).join('');
+        }
+        searchDropdown.classList.add('open');
+      }
+
+      searchInput?.addEventListener('input', () => runSearch(searchInput.value));
+      searchInput?.addEventListener('focus', () => { if (searchInput.value.trim()) runSearch(searchInput.value); });
+      searchClear?.addEventListener('click', () => {
+        if (searchInput) searchInput.value = '';
+        runSearch('');
+        searchInput?.focus();
+      });
+      document.addEventListener('click', (e) => {
+        if (searchDropdown && searchInput && !searchDropdown.contains(e.target) && e.target !== searchInput) {
+          searchDropdown.classList.remove('open');
+        }
       });
 
-      // Reveal sections on scroll
-      const reveals = document.querySelectorAll(".reveal");
-      if ("IntersectionObserver" in window) {
-        const revealObserver = new IntersectionObserver(
-          (entries, obs) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                entry.target.classList.add("visible");
-                obs.unobserve(entry.target);
-              }
-            });
-          },
-          { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
-        );
-        reveals.forEach((el) => revealObserver.observe(el));
-      } else {
-        reveals.forEach((el) => el.classList.add("visible"));
+      // Quick Start Checklist with localStorage
+      const STORAGE_KEY = 'mbt_v1_quickstart_checks';
+      const qsChecks = Array.from(document.querySelectorAll('.qs-check'));
+      const qsCount = document.getElementById('qsCount');
+      const qsBarFill = document.getElementById('qsBarFill');
+      const qsReset = document.getElementById('qsReset');
+
+      function updateQS(save) {
+        let done = 0;
+        const state = {};
+        qsChecks.forEach(c => {
+          const step = c.getAttribute('data-step');
+          state[step] = c.checked;
+          c.closest('.qs-item')?.classList.toggle('done', c.checked);
+          if (c.checked) done++;
+        });
+        if (qsCount) qsCount.textContent = `${done} / ${qsChecks.length} completed`;
+        if (qsBarFill) qsBarFill.style.width = `${(done / Math.max(1, qsChecks.length)) * 100}%`;
+        if (save) {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
       }
 
-      // Scroll-spy active link in sidebar
-      const sections = Array.from(document.querySelectorAll(".doc-section"));
-      if ("IntersectionObserver" in window && sections.length) {
-        const spyObserver = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                const id = entry.target.getAttribute("id");
-                navLinks.forEach((link) => {
-                  link.classList.toggle("active", link.getAttribute("href") === "#" + id);
-                });
-              }
-            });
-          },
-          { rootMargin: "-20% 0px -65% 0px", threshold: 0 }
-        );
-        sections.forEach((sec) => spyObserver.observe(sec));
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        qsChecks.forEach(c => { c.checked = Boolean(saved[c.getAttribute('data-step')]); });
+      } catch (e) {}
+      updateQS(false);
+
+      qsChecks.forEach(c => c.addEventListener('change', () => updateQS(true)));
+      qsReset?.addEventListener('click', () => {
+        qsChecks.forEach(c => { c.checked = false; });
+        updateQS(true);
+      });
+
+      // Interactive Gizmo & Floor Simulator
+      let simFloor = 0;
+      let simTool = 'Wall';
+      let simAngle = 0;
+
+      const simGizmo = document.getElementById('gizmoSim');
+      const simPlane = document.getElementById('simActivePlane');
+      const simFloorVal = document.getElementById('simFloorVal');
+      const simFloorTxt = document.getElementById('simFloorTxt');
+      const simHideUpper = document.getElementById('simHideUpper');
+      const simF1 = document.getElementById('simF1');
+      const simF2 = document.getElementById('simF2');
+      const simGhost = document.getElementById('simGhost');
+      const simBadge = document.getElementById('simBadge');
+
+      function renderSim() {
+        const yOff = simFloor === 0 ? 0 : (simFloor === 1 ? -53 : -97);
+        simPlane?.setAttribute('transform', `translate(0,${yOff})`);
+        if (simFloorVal) simFloorVal.textContent = String(simFloor);
+        if (simFloorTxt) simFloorTxt.textContent = `ACTIVE FLOOR: ${simFloor}`;
+
+        const hide = Boolean(simHideUpper?.checked);
+        if (simF1) simF1.style.opacity = (hide && simFloor < 1) ? '0.08' : '1';
+        if (simF2) simF2.style.opacity = (hide && simFloor < 2) ? '0.08' : '1';
+
+        const mode = simTool === 'Floor' ? '90° rotate' : '180° flip';
+        if (simBadge) simBadge.textContent = `${simTool} · ${simAngle}° (${mode})`;
+
+        if (simGhost) {
+          if (simTool === 'Floor') {
+            simGhost.innerHTML = `<polygon points="0,-24 44,0 0,24 -44,0" fill="rgba(76,194,217,0.28)" stroke="#6CE1F2" stroke-width="2" transform="rotate(${simAngle})" />`;
+          } else {
+            const flip = (simAngle % 360 === 180) ? -1 : 1;
+            const hole = simTool === 'Door'
+              ? '<rect x="-10" y="-26" width="20" height="26" fill="#0B1620" stroke="#4CC2D9" stroke-width="1.5" />'
+              : (simTool === 'Window' ? '<rect x="-14" y="-26" width="28" height="16" fill="#0B1620" stroke="#4CC2D9" stroke-width="1.5" />' : '');
+            simGhost.innerHTML = `<g transform="scale(${flip},1)">
+              <rect x="-34" y="-36" width="68" height="36" fill="rgba(76,194,217,0.28)" stroke="#6CE1F2" stroke-width="2" />
+              ${hole}
+              <polygon points="-6,-18 8,-25 8,-11" fill="#E87A24" />
+            </g>`;
+          }
+        }
+      }
+      renderSim();
+
+      document.getElementById('simDown')?.addEventListener('click', () => { simFloor = Math.max(0, simFloor - 1); renderSim(); });
+      document.getElementById('simUp')?.addEventListener('click', () => { simFloor = Math.min(2, simFloor + 1); renderSim(); });
+      simHideUpper?.addEventListener('change', renderSim);
+
+      document.querySelectorAll('.sim-tool').forEach(btn => {
+        btn.addEventListener('click', () => {
+          simTool = btn.getAttribute('data-tool');
+          simAngle = 0;
+          document.querySelectorAll('.sim-tool').forEach(b => b.classList.toggle('active', b === btn));
+          renderSim();
+        });
+      });
+
+      function rotateSim() {
+        simAngle = (simAngle + (simTool === 'Floor' ? 90 : 180)) % 360;
+        renderSim();
+      }
+      document.getElementById('simRotate')?.addEventListener('click', rotateSim);
+      simGizmo?.addEventListener('keydown', (e) => {
+        if (e.key.toLowerCase() === 'r') {
+          e.preventDefault();
+          rotateSim();
+        }
+      });
+
+      // FAQ Accordions & Filter Chips
+      const faqItems = Array.from(document.querySelectorAll('#faqList .accordion-item'));
+      faqItems.forEach(item => {
+        const trigger = item.querySelector('.accordion-trigger');
+        trigger?.addEventListener('click', () => {
+          const open = item.classList.toggle('open');
+          trigger.setAttribute('aria-expanded', String(open));
+        });
+      });
+
+      document.querySelectorAll('[data-faq-filter]').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const cat = chip.getAttribute('data-faq-filter');
+          document.querySelectorAll('[data-faq-filter]').forEach(c => c.classList.toggle('active', c === chip));
+          faqItems.forEach(item => {
+            const show = cat === 'All' || item.getAttribute('data-faq-cat') === cat;
+            item.style.display = show ? 'block' : 'none';
+          });
+        });
+      });
+
+      // Image Graceful Fallback & Lightbox Modal
+      const figImgs = Array.from(document.querySelectorAll('.doc-figure img'));
+      const gallery = figImgs.map(img => ({
+        src: img.getAttribute('data-fig-path'),
+        title: img.getAttribute('data-fig-title'),
+        caption: img.getAttribute('data-fig-caption')
+      }));
+
+      figImgs.forEach((img, idx) => {
+        img.addEventListener('error', () => {
+          const wrap = img.closest('.fig-img-wrap');
+          if (!wrap) return;
+          wrap.innerHTML = `<div class="fig-fallback">
+            <span class="fig-fallback-title">${gallery[idx].title}</span>
+            <span class="fig-fallback-path">${gallery[idx].src}</span>
+            <span class="fig-fallback-note">Preview unavailable offline — loads automatically when deployed alongside the <strong>images/</strong> folder.</span>
+          </div>`;
+        });
+        img.addEventListener('click', () => openLightbox(idx));
+      });
+
+      document.querySelectorAll('[data-open-lightbox]').forEach(btn => {
+        btn.addEventListener('click', () => openLightbox(Number(btn.getAttribute('data-open-lightbox'))));
+      });
+
+      const lightbox = document.getElementById('lightbox');
+      const lbTitle = document.getElementById('lbTitle');
+      const lbMeta = document.getElementById('lbMeta');
+      const lbStage = document.getElementById('lbStage');
+      const lbCaption = document.getElementById('lbCaption');
+      let lbIndex = 0;
+
+      function renderLightbox() {
+        const item = gallery[lbIndex];
+        if (!item) return;
+        if (lbTitle) lbTitle.textContent = item.title;
+        if (lbMeta) lbMeta.textContent = `${item.src} (${lbIndex + 1}/${gallery.length})`;
+        if (lbCaption) lbCaption.textContent = item.caption;
+        if (lbStage) {
+          lbStage.innerHTML = `<img src="${item.src}" alt="${item.caption}" />`;
+          const modalImg = lbStage.querySelector('img');
+          modalImg?.addEventListener('error', () => {
+            lbStage.innerHTML = `<div class="fig-fallback" style="max-width:520px;border:1px dashed var(--border-strong);border-radius:8px;">
+              <span class="fig-fallback-title">${item.title}</span>
+              <span class="fig-fallback-path">${item.src}</span>
+              <span class="fig-fallback-note">Preview unavailable offline — loads automatically when deployed alongside the <strong>images/</strong> folder.</span>
+            </div>`;
+          });
+        }
       }
 
-      // Subtle animated isometric wireframe canvas (respects reduced motion)
-      const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const canvas = document.getElementById("blueprint-canvas");
-
-      if (canvas && !reduceMotion) {
-        const ctx = canvas.getContext("2d");
-        let w = 0, h = 0, rafId = null, t = 0;
-
-        function resizeCanvas() {
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          w = window.innerWidth;
-          h = window.innerHeight;
-          canvas.width = w * dpr;
-          canvas.height = h * dpr;
-          canvas.style.width = w + "px";
-          canvas.style.height = h + "px";
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        }
-
-        function drawIsoTile(cx, cy, rx, ry, height, alpha, strokeColor) {
-          ctx.beginPath();
-          // Top diamond
-          ctx.moveTo(cx, cy - ry - height);
-          ctx.lineTo(cx + rx, cy - height);
-          ctx.lineTo(cx, cy + ry - height);
-          ctx.lineTo(cx - rx, cy - height);
-          ctx.closePath();
-          ctx.strokeStyle = strokeColor;
-          ctx.globalAlpha = alpha;
-          ctx.lineWidth = 1;
-          ctx.stroke();
-
-          if (height > 1) {
-            ctx.beginPath();
-            ctx.moveTo(cx - rx, cy - height);
-            ctx.lineTo(cx - rx, cy);
-            ctx.lineTo(cx, cy + ry);
-            ctx.lineTo(cx + rx, cy);
-            ctx.lineTo(cx + rx, cy - height);
-            ctx.moveTo(cx, cy + ry - height);
-            ctx.lineTo(cx, cy + ry);
-            ctx.globalAlpha = alpha * 0.65;
-            ctx.stroke();
-          }
-        }
-
-        function frame() {
-          if (document.hidden) {
-            rafId = requestAnimationFrame(frame);
-            return;
-          }
-          t += 0.008;
-          ctx.clearRect(0, 0, w, h);
-
-          // Draw subtle floating isometric blockout cluster in top-right zone
-          const originX = w - Math.min(w * 0.16, 220);
-          const originY = 230;
-          const rx = 28;
-          const ry = 14;
-          const cols = 5;
-          const rows = 5;
-
-          for (let r = 0; r < rows; r++) {
-            for (let c = 0; c < cols; c++) {
-              const cx = originX + (c - r) * rx;
-              const cy = originY + (c + r) * ry * 0.95;
-              const wave = Math.sin(t + c * 0.7 + r * 0.55);
-              const elev = Math.max(0, wave) * 26;
-              const isOrange = (c === 2 && r === 1) || (c === 1 && r === 3);
-              const color = isOrange ? "#e87a24" : "#4cc2d9";
-              const alpha = isOrange ? 0.36 : 0.16 + Math.max(0, wave) * 0.1;
-              drawIsoTile(cx, cy, rx * 0.88, ry * 0.88, elev, alpha, color);
-            }
-          }
-
-          ctx.globalAlpha = 1;
-          rafId = requestAnimationFrame(frame);
-        }
-
-        resizeCanvas();
-        window.addEventListener("resize", resizeCanvas, { passive: true });
-        rafId = requestAnimationFrame(frame);
+      function openLightbox(idx) {
+        lbIndex = (idx + gallery.length) % gallery.length;
+        renderLightbox();
+        lightbox?.classList.add('open');
       }
+
+      function closeLightbox() {
+        lightbox?.classList.remove('open');
+      }
+
+      document.getElementById('lbClose')?.addEventListener('click', closeLightbox);
+      document.getElementById('lbPrev')?.addEventListener('click', () => openLightbox(lbIndex - 1));
+      document.getElementById('lbNext')?.addEventListener('click', () => openLightbox(lbIndex + 1));
+      lightbox?.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+
+      // Global Keyboard Shortcuts
+      document.addEventListener('keydown', (e) => {
+        if (lightbox?.classList.contains('open')) {
+          if (e.key === 'Escape') closeLightbox();
+          else if (e.key === 'ArrowLeft') openLightbox(lbIndex - 1);
+          else if (e.key === 'ArrowRight') openLightbox(lbIndex + 1);
+          return;
+        }
+        if ((e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') ||
+            ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+          e.preventDefault();
+          searchInput?.focus();
+        } else if (e.key === 'Escape') {
+          searchDropdown?.classList.remove('open');
+          setDrawer(false);
+        }
+      });
     })();
   </script>
 </body>
