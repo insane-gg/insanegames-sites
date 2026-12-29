@@ -3,24 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ModularBuildTool v1.0 — Technical Documentation (Unreal Engine 5.7)</title>
+  <title>ModularBuildTool v1.0 — Technical Documentation (Unreal Engine 5.7) | Insane Studio</title>
+  <!-- Inline SVG Favicon: Espiral roja Insane Studio -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2308090c'/%3E%3Cpath d='M16 11a5 5 0 1 1-5 5 8 8 0 1 1 8 8' fill='none' stroke='%23ff2e43' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='1.8' fill='%23f5f5f7'/%3E%3C/svg%3E" />
   <!-- Google Fonts: Anton, Barlow Condensed, Inter, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-navy: #0B1620;
-      --bg-petrol: #102836;
-      --bg-recessed: #071018;
-      --accent-orange: #E87A24;
-      --accent-orange-hover: #F28B39;
-      --accent-cyan: #4CC2D9;
-      --text-white: #FFFFFF;
-      --text-body: #CBD5E1;
-      --text-muted: #8FA6B8;
-      --border-subtle: rgba(76, 194, 217, 0.22);
-      --border-strong: rgba(76, 194, 217, 0.45);
+      --bg-void: #040507;
+      --bg-base: #08090C;
+      --bg-surface: #0E1015;
+      --bg-surface-2: #14171F;
+      --bg-recessed: #050608;
+      --accent-red: #FF2E43;
+      --accent-red-hover: #FF475A;
+      --accent-cyan: #2CD3E8;
+      --text-white: #F5F5F7;
+      --text-body: #C5CAD4;
+      --text-muted: #7C8494;
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 46, 67, 0.42);
       --header-h: 64px;
       --sidebar-w: 268px;
       --radius: 10px;
@@ -38,7 +42,7 @@
 
     html {
       scroll-behavior: smooth;
-      background-color: var(--bg-navy);
+      background-color: var(--bg-base);
       color: var(--text-body);
       font-family: var(--font-body);
       font-size: 16px;
@@ -48,20 +52,20 @@
     body {
       min-height: 100vh;
       overflow-x: hidden;
-      background-color: var(--bg-navy);
+      background-color: var(--bg-base);
       position: relative;
     }
 
-    /* Subtle Blueprint Technical Grid Backdrop */
+    /* Subtle Blueprint Technical Grid Backdrop (Insane Studio) */
     .blueprint-bg {
       position: fixed;
       inset: 0;
       z-index: -2;
       pointer-events: none;
       background:
-        radial-gradient(circle at 80% 15%, rgba(76, 194, 217, 0.11), transparent 44%),
-        radial-gradient(circle at 12% 10%, rgba(232, 122, 36, 0.08), transparent 36%),
-        linear-gradient(155deg, #0B1620 0%, #0D1D29 55%, #102836 100%);
+        radial-gradient(circle at 82% 14%, rgba(255, 46, 67, 0.09), transparent 44%),
+        radial-gradient(circle at 14% 12%, rgba(44, 211, 232, 0.07), transparent 38%),
+        linear-gradient(155deg, #040507 0%, #08090C 58%, #0E1015 100%);
     }
 
     .blueprint-grid {
@@ -70,10 +74,10 @@
       z-index: -1;
       pointer-events: none;
       background-image:
-        linear-gradient(to right, rgba(76, 194, 217, 0.045) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(76, 194, 217, 0.045) 1px, transparent 1px),
-        linear-gradient(to right, rgba(76, 194, 217, 0.09) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(76, 194, 217, 0.09) 1px, transparent 1px);
+        linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(to right, rgba(255, 46, 67, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 46, 67, 0.06) 1px, transparent 1px);
       background-size: 32px 32px, 32px 32px, 160px 160px, 160px 160px;
       mask-image: linear-gradient(to bottom, rgba(0,0,0,0.95), rgba(0,0,0,0.5));
     }
@@ -95,13 +99,13 @@
       right: 0;
       height: 3px;
       z-index: 120;
-      background: rgba(7, 16, 24, 0.85);
+      background: var(--bg-recessed);
     }
 
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent-orange) 0%, var(--accent-cyan) 100%);
+      background: linear-gradient(90deg, var(--accent-red) 0%, var(--accent-cyan) 100%);
       transition: width 0.08s linear;
     }
 
@@ -111,9 +115,9 @@
       top: 0;
       z-index: 100;
       height: var(--header-h);
-      background: rgba(11, 22, 32, 0.92);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(8, 9, 12, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border-subtle);
     }
 
@@ -143,47 +147,53 @@
       height: 38px;
       border-radius: 8px;
       border: 1px solid var(--border-subtle);
-      background: var(--bg-petrol);
-      color: var(--accent-cyan);
+      background: var(--bg-surface);
+      color: var(--accent-red);
       cursor: pointer;
       font-size: 1.15rem;
     }
 
     .brand-link {
       display: flex;
-      align-items: baseline;
-      gap: 0.35rem;
+      align-items: center;
+      gap: 0.55rem;
       white-space: nowrap;
+    }
+
+    .brand-emblem {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
     }
 
     .brand-white {
       font-family: var(--font-display);
-      font-size: 1.35rem;
+      font-size: 1.32rem;
       letter-spacing: 0.03em;
       color: var(--text-white);
       line-height: 1;
     }
 
-    .brand-orange {
+    .brand-red {
       font-family: var(--font-display);
-      font-size: 1.35rem;
+      font-size: 1.32rem;
       letter-spacing: 0.03em;
-      color: var(--accent-orange);
+      color: var(--accent-red);
       line-height: 1;
     }
 
     .brand-ver {
       font-family: var(--font-ui);
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       padding: 0.15rem 0.45rem;
       border-radius: 4px;
-      background: rgba(232, 122, 36, 0.18);
-      color: var(--accent-orange);
-      border: 1px solid rgba(232, 122, 36, 0.45);
-      margin-left: 0.25rem;
+      background: rgba(255, 46, 67, 0.16);
+      color: var(--accent-red);
+      border: 1px solid rgba(255, 46, 67, 0.45);
+      margin-left: 0.15rem;
     }
 
     /* Live Search */
@@ -200,7 +210,7 @@
       transform: translateY(-50%);
       width: 16px;
       height: 16px;
-      color: var(--accent-cyan);
+      color: var(--accent-red);
       pointer-events: none;
     }
 
@@ -222,8 +232,8 @@
     }
 
     .search-input:focus {
-      border-color: var(--accent-cyan);
-      box-shadow: 0 0 0 2px rgba(76, 194, 217, 0.2);
+      border-color: var(--accent-red);
+      box-shadow: 0 0 0 2px rgba(255, 46, 67, 0.2);
     }
 
     .search-hints {
@@ -240,7 +250,7 @@
       font-family: var(--font-mono);
       font-size: 0.68rem;
       color: var(--text-muted);
-      background: var(--bg-petrol);
+      background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: 4px;
       padding: 0.1rem 0.35rem;
@@ -270,10 +280,10 @@
       right: 0;
       max-height: 360px;
       overflow-y: auto;
-      background: var(--bg-navy);
+      background: var(--bg-base);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
       z-index: 110;
     }
 
@@ -284,7 +294,7 @@
     .search-item {
       display: block;
       padding: 0.7rem 0.9rem;
-      border-bottom: 1px solid rgba(76, 194, 217, 0.12);
+      border-bottom: 1px solid var(--border-subtle);
       transition: background 0.15s;
     }
 
@@ -293,7 +303,7 @@
     }
 
     .search-item:hover {
-      background: var(--bg-petrol);
+      background: var(--bg-surface);
     }
 
     .search-item-title {
@@ -302,7 +312,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--accent-cyan);
+      color: var(--accent-red);
     }
 
     .search-item-snippet {
@@ -350,7 +360,7 @@
     }
 
     .sidebar-panel {
-      background: rgba(16, 40, 54, 0.78);
+      background: rgba(14, 16, 21, 0.88);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius);
       padding: 1.1rem;
@@ -363,7 +373,7 @@
       justify-content: space-between;
       padding-bottom: 0.65rem;
       margin-bottom: 0.75rem;
-      border-bottom: 1px solid rgba(76, 194, 217, 0.18);
+      border-bottom: 1px solid var(--border-subtle);
     }
 
     .sidebar-label {
@@ -372,7 +382,7 @@
       font-size: 0.8rem;
       text-transform: uppercase;
       letter-spacing: 0.14em;
-      color: var(--accent-cyan);
+      color: var(--accent-red);
     }
 
     .toc-list {
@@ -396,21 +406,21 @@
 
     .toc-link:hover {
       color: var(--text-white);
-      background: rgba(76, 194, 217, 0.08);
+      background: rgba(255, 255, 255, 0.04);
     }
 
     .toc-link.active {
       color: var(--text-white);
       font-weight: 600;
-      border-left-color: var(--accent-orange);
-      background: linear-gradient(90deg, rgba(232, 122, 36, 0.18) 0%, rgba(76, 194, 217, 0.05) 100%);
+      border-left-color: var(--accent-red);
+      background: linear-gradient(90deg, rgba(255, 46, 67, 0.18) 0%, rgba(255, 255, 255, 0.02) 100%);
     }
 
     .toc-num {
       font-family: var(--font-mono);
       font-size: 0.75rem;
       font-weight: 600;
-      color: var(--accent-orange);
+      color: var(--accent-red);
       min-width: 1.4rem;
     }
 
@@ -421,18 +431,17 @@
     .sidebar-note {
       margin-top: 1rem;
       padding-top: 0.75rem;
-      border-top: 1px solid rgba(76, 194, 217, 0.16);
+      border-top: 1px solid var(--border-subtle);
       font-family: var(--font-mono);
       font-size: 0.72rem;
       color: var(--text-muted);
-      letter-spacing: 0.02em;
     }
 
     .sidebar-rule {
       margin-top: 1rem;
-      background: rgba(16, 40, 54, 0.72);
+      background: rgba(14, 16, 21, 0.85);
       border: 1px solid var(--border-subtle);
-      border-left: 3px solid var(--accent-orange);
+      border-left: 3px solid var(--accent-red);
       border-radius: var(--radius);
       padding: 0.9rem;
       font-size: 0.8rem;
@@ -446,7 +455,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      color: var(--accent-orange);
+      color: var(--accent-red);
       margin-bottom: 0.35rem;
     }
 
@@ -454,7 +463,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0, 0, 0, 0.72);
       z-index: 105;
     }
 
@@ -482,7 +491,7 @@
       width: 12px;
       height: 12px;
       pointer-events: none;
-      border-color: var(--accent-cyan);
+      border-color: var(--accent-red);
       border-style: solid;
       opacity: 0.65;
     }
@@ -506,14 +515,14 @@
       position: relative;
       overflow: hidden;
       background:
-        radial-gradient(circle at 78% 45%, rgba(76, 194, 217, 0.14), transparent 50%),
-        linear-gradient(135deg, var(--bg-recessed) 0%, var(--bg-navy) 55%, var(--bg-petrol) 100%);
+        radial-gradient(circle at 78% 45%, rgba(255, 46, 67, 0.12), transparent 52%),
+        linear-gradient(135deg, var(--bg-recessed) 0%, var(--bg-base) 55%, var(--bg-surface) 100%);
       border: 1px solid var(--border-subtle);
-      border-left: 3px solid var(--accent-orange);
-      border-right: 1px solid rgba(76, 194, 217, 0.45);
+      border-left: 3px solid var(--accent-red);
+      border-right: 1px solid rgba(44, 211, 232, 0.32);
       border-radius: 14px;
       padding: 2.5rem;
-      box-shadow: -6px 0 24px rgba(232, 122, 36, 0.12), 6px 0 24px rgba(76, 194, 217, 0.1);
+      box-shadow: -6px 0 24px rgba(255, 46, 67, 0.12), 6px 0 24px rgba(44, 211, 232, 0.06);
     }
 
     .hero-grid {
@@ -523,6 +532,15 @@
       grid-template-columns: 1.08fr 0.92fr;
       gap: 2.25rem;
       align-items: center;
+    }
+
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-red);
+      margin-bottom: 0.65rem;
     }
 
     .hero-title-row {
@@ -538,7 +556,7 @@
       text-transform: uppercase;
       line-height: 0.9;
       letter-spacing: 0.01em;
-      text-shadow: 0 8px 26px rgba(0, 0, 0, 0.7);
+      text-shadow: 0 8px 26px rgba(0, 0, 0, 0.75);
     }
 
     .hero-title .t-white {
@@ -547,19 +565,19 @@
       color: var(--text-white);
     }
 
-    .hero-title .t-orange {
+    .hero-title .t-red {
       display: block;
       font-size: clamp(2.8rem, 5.2vw, 4.4rem);
-      color: var(--accent-orange);
+      color: var(--accent-red);
       margin-top: 0.15rem;
     }
 
     .hero-version {
       font-family: var(--font-display);
       font-size: clamp(3.6rem, 6.8vw, 5.6rem);
-      color: var(--accent-orange);
+      color: var(--accent-red);
       line-height: 0.82;
-      text-shadow: 0 8px 26px rgba(0, 0, 0, 0.7);
+      text-shadow: 0 8px 26px rgba(0, 0, 0, 0.75);
       user-select: none;
     }
 
@@ -583,22 +601,22 @@
       gap: 0.5rem;
       padding: 0.65rem 1.25rem;
       border-radius: 8px;
-      background: var(--accent-orange);
-      color: var(--bg-recessed);
+      background: var(--accent-red);
+      color: var(--text-white);
       font-family: var(--font-ui);
       font-weight: 700;
       font-size: 0.95rem;
       text-transform: uppercase;
       letter-spacing: 0.07em;
-      border: 1px solid var(--accent-orange);
+      border: 1px solid var(--accent-red);
       cursor: pointer;
       transition: background 0.18s, transform 0.18s;
-      box-shadow: 0 6px 20px rgba(232, 122, 36, 0.3);
+      box-shadow: 0 6px 20px rgba(255, 46, 67, 0.28);
     }
 
     .btn-primary:hover {
-      background: var(--accent-orange-hover);
-      color: var(--bg-recessed);
+      background: var(--accent-red-hover);
+      color: var(--text-white);
       transform: translateY(-1px);
     }
 
@@ -608,25 +626,24 @@
       gap: 0.5rem;
       padding: 0.65rem 1.25rem;
       border-radius: 8px;
-      background: rgba(16, 40, 54, 0.75);
+      background: var(--bg-surface);
       color: var(--accent-cyan);
       font-family: var(--font-ui);
       font-weight: 700;
       font-size: 0.95rem;
       text-transform: uppercase;
       letter-spacing: 0.07em;
-      border: 1px solid rgba(76, 194, 217, 0.55);
+      border: 1px solid rgba(44, 211, 232, 0.45);
       cursor: pointer;
       transition: all 0.18s;
     }
 
     .btn-secondary:hover {
-      background: rgba(76, 194, 217, 0.16);
+      background: rgba(44, 211, 232, 0.12);
       color: var(--text-white);
       border-color: var(--accent-cyan);
     }
 
-    /* Pure White Flat Technical Badges (Hero Bottom-Left) */
     .hero-badges {
       display: flex;
       flex-wrap: wrap;
@@ -639,13 +656,13 @@
       align-items: center;
       gap: 0.45rem;
       background: var(--text-white);
-      color: var(--bg-navy);
+      color: var(--bg-base);
       font-family: var(--font-ui);
       font-weight: 700;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      padding: 0.32rem 0.85rem;
+      padding: 0.3rem 0.85rem;
       border-radius: 4px;
       line-height: 1;
       box-shadow: 0 5px 16px rgba(0, 0, 0, 0.45);
@@ -664,8 +681,8 @@
     }
 
     @keyframes ghostPulse {
-      0%, 100% { opacity: 0.9; filter: drop-shadow(0 0 6px rgba(76, 194, 217, 0.6)); }
-      50% { opacity: 0.55; filter: drop-shadow(0 0 13px rgba(76, 194, 217, 0.9)); }
+      0%, 100% { opacity: 0.92; filter: drop-shadow(0 0 6px rgba(44, 211, 232, 0.55)); }
+      50% { opacity: 0.55; filter: drop-shadow(0 0 12px rgba(44, 211, 232, 0.85)); }
     }
 
     .ghost-pulse {
@@ -698,7 +715,7 @@
     .section-num {
       font-family: var(--font-display);
       font-size: 2.35rem;
-      color: var(--accent-orange);
+      color: var(--accent-red);
       line-height: 1;
     }
 
@@ -728,9 +745,9 @@
       margin-top: 0.4rem;
     }
 
-    /* Blueprint Cards */
+    /* Cards */
     .card {
-      background: rgba(16, 40, 54, 0.76);
+      background: rgba(14, 16, 21, 0.86);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius);
       padding: 1.25rem;
@@ -738,12 +755,12 @@
     }
 
     .card:hover {
-      border-color: var(--border-strong);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
     }
 
-    .card-rim-orange {
-      border-left: 3px solid var(--accent-orange);
+    .card-rim-red {
+      border-left: 3px solid var(--accent-red);
     }
 
     .card-rim-cyan {
@@ -756,7 +773,7 @@
       font-size: 0.78rem;
       text-transform: uppercase;
       letter-spacing: 0.12em;
-      color: var(--accent-orange);
+      color: var(--accent-red);
       margin-bottom: 0.45rem;
     }
 
@@ -786,9 +803,9 @@
       font-family: var(--font-mono);
       font-size: 0.84em;
       font-weight: 500;
-      color: #6CE1F2;
+      color: var(--accent-cyan);
       background: var(--bg-recessed);
-      border: 1px solid rgba(76, 194, 217, 0.3);
+      border: 1px solid rgba(44, 211, 232, 0.28);
       border-radius: 5px;
       padding: 0.08rem 0.38rem;
       cursor: pointer;
@@ -799,19 +816,19 @@
     }
 
     .code-chip:hover {
-      background: rgba(76, 194, 217, 0.16);
+      background: rgba(44, 211, 232, 0.14);
       border-color: var(--accent-cyan);
       color: var(--text-white);
     }
 
-    .code-chip.orange {
-      color: #F7A05A;
-      border-color: rgba(232, 122, 36, 0.4);
+    .code-chip.red {
+      color: #FF7A87;
+      border-color: rgba(255, 46, 67, 0.42);
     }
 
-    .code-chip.orange:hover {
-      background: rgba(232, 122, 36, 0.18);
-      border-color: var(--accent-orange);
+    .code-chip.red:hover {
+      background: rgba(255, 46, 67, 0.16);
+      border-color: var(--accent-red);
       color: var(--text-white);
     }
 
@@ -821,9 +838,9 @@
       font-weight: 600;
       font-size: 0.82rem;
       color: var(--text-white);
-      background: linear-gradient(180deg, #173547 0%, #0D1F2B 100%);
-      border: 1px solid rgba(76, 194, 217, 0.45);
-      border-bottom: 3px solid var(--accent-orange);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-bottom: 3px solid var(--accent-red);
       border-radius: 6px;
       padding: 0.2rem 0.55rem;
       display: inline-flex;
@@ -831,7 +848,6 @@
       line-height: 1.2;
     }
 
-    /* Clean Technical List */
     .tech-list {
       list-style: none;
       display: flex;
@@ -850,13 +866,13 @@
       position: absolute;
       left: 0;
       top: 0;
-      color: var(--accent-cyan);
+      color: var(--accent-red);
       font-weight: 700;
       font-size: 1.05rem;
       line-height: 1.45;
     }
 
-    /* Numbered Timeline Steps (Section 2) */
+    /* Numbered Timeline Steps */
     .timeline {
       position: relative;
       padding-left: 2.3rem;
@@ -872,7 +888,7 @@
       top: 12px;
       bottom: 12px;
       width: 2px;
-      background: linear-gradient(180deg, var(--accent-orange), var(--accent-cyan));
+      background: linear-gradient(180deg, var(--accent-red), var(--accent-cyan));
     }
 
     .step-card {
@@ -887,8 +903,8 @@
       height: 24px;
       border-radius: 50%;
       background: var(--bg-recessed);
-      border: 2px solid var(--accent-orange);
-      color: var(--accent-orange);
+      border: 2px solid var(--accent-red);
+      color: var(--accent-red);
       font-family: var(--font-mono);
       font-size: 0.7rem;
       font-weight: 600;
@@ -897,9 +913,9 @@
       justify-content: center;
     }
 
-    /* Documentation Real Image Figures (Blueprint Técnico Frame) */
+    /* Documentation Real Image Figures */
     .doc-figure {
-      background: var(--bg-petrol);
+      background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius);
       padding: 0.85rem;
@@ -909,7 +925,7 @@
 
     .doc-figure:hover {
       border-color: var(--border-strong);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
     }
 
     .fig-meta {
@@ -920,7 +936,7 @@
       gap: 0.5rem;
       margin-bottom: 0.65rem;
       padding-bottom: 0.5rem;
-      border-bottom: 1px solid rgba(76, 194, 217, 0.16);
+      border-bottom: 1px solid var(--border-subtle);
     }
 
     .fig-label {
@@ -944,7 +960,7 @@
       background: var(--bg-recessed);
       padding: 0.15rem 0.45rem;
       border-radius: 4px;
-      border: 1px solid rgba(76, 194, 217, 0.18);
+      border: 1px solid var(--border-subtle);
     }
 
     .fig-expand-btn {
@@ -953,9 +969,9 @@
       font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--accent-orange);
-      background: rgba(232, 122, 36, 0.12);
-      border: 1px solid rgba(232, 122, 36, 0.4);
+      color: var(--accent-red);
+      background: rgba(255, 46, 67, 0.12);
+      border: 1px solid rgba(255, 46, 67, 0.4);
       border-radius: 4px;
       padding: 0.18rem 0.55rem;
       cursor: pointer;
@@ -963,13 +979,13 @@
     }
 
     .fig-expand-btn:hover {
-      background: var(--accent-orange);
-      color: var(--bg-recessed);
+      background: var(--accent-red);
+      color: var(--text-white);
     }
 
     .fig-img-wrap {
       background: var(--bg-recessed);
-      border: 1px solid rgba(76, 194, 217, 0.18);
+      border: 1px solid var(--border-subtle);
       border-radius: 6px;
       overflow: hidden;
       display: flex;
@@ -999,14 +1015,13 @@
       line-height: 1.5;
     }
 
-    /* Offline Fallback Card when images/ folder isn't present */
     .fig-fallback {
       width: 100%;
       padding: 2.25rem 1.25rem;
       text-align: center;
       background:
-        linear-gradient(to right, rgba(76, 194, 217, 0.06) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(76, 194, 217, 0.06) 1px, transparent 1px),
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
         var(--bg-recessed);
       background-size: 24px 24px;
       display: flex;
@@ -1019,9 +1034,9 @@
       font-family: var(--font-mono);
       font-size: 0.88rem;
       font-weight: 600;
-      color: var(--accent-orange);
-      background: rgba(232, 122, 36, 0.12);
-      border: 1px solid rgba(232, 122, 36, 0.4);
+      color: var(--accent-red);
+      background: rgba(255, 46, 67, 0.12);
+      border: 1px solid rgba(255, 46, 67, 0.4);
       padding: 0.2rem 0.65rem;
       border-radius: 5px;
     }
@@ -1074,7 +1089,7 @@
     .qs-bar-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent-orange), var(--accent-cyan));
+      background: linear-gradient(90deg, var(--accent-red), var(--accent-cyan));
       transition: width 0.25s ease;
     }
 
@@ -1085,32 +1100,32 @@
       padding: 0.85rem;
       border-radius: 8px;
       background: var(--bg-recessed);
-      border: 1px solid rgba(76, 194, 217, 0.16);
+      border: 1px solid var(--border-subtle);
       cursor: pointer;
       transition: border-color 0.18s;
     }
 
     .qs-item:hover {
-      border-color: var(--accent-cyan);
+      border-color: var(--accent-red);
     }
 
     .qs-item input[type="checkbox"] {
       margin-top: 0.25rem;
       width: 17px;
       height: 17px;
-      accent-color: var(--accent-orange);
+      accent-color: var(--accent-red);
       cursor: pointer;
       flex-shrink: 0;
     }
 
     .qs-item.done {
-      border-color: rgba(76, 194, 217, 0.45);
-      background: rgba(76, 194, 217, 0.06);
+      border-color: rgba(44, 211, 232, 0.45);
+      background: rgba(44, 211, 232, 0.06);
     }
 
     /* Tables */
     .table-card {
-      background: rgba(16, 40, 54, 0.76);
+      background: rgba(14, 16, 21, 0.86);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius);
       overflow: hidden;
@@ -1145,7 +1160,7 @@
 
     td {
       padding: 0.78rem 1rem;
-      border-bottom: 1px solid rgba(76, 194, 217, 0.1);
+      border-bottom: 1px solid var(--border-subtle);
       color: var(--text-body);
       vertical-align: top;
     }
@@ -1155,7 +1170,7 @@
     }
 
     tbody tr:hover {
-      background: rgba(76, 194, 217, 0.05);
+      background: rgba(255, 255, 255, 0.025);
     }
 
     .pill {
@@ -1170,16 +1185,16 @@
       white-space: nowrap;
     }
 
-    .pill-orange {
-      background: rgba(232, 122, 36, 0.2);
-      color: var(--accent-orange);
-      border: 1px solid rgba(232, 122, 36, 0.45);
+    .pill-red {
+      background: rgba(255, 46, 67, 0.18);
+      color: var(--accent-red);
+      border: 1px solid rgba(255, 46, 67, 0.45);
     }
 
     .pill-cyan {
-      background: rgba(76, 194, 217, 0.16);
+      background: rgba(44, 211, 232, 0.14);
       color: var(--accent-cyan);
-      border: 1px solid rgba(76, 194, 217, 0.4);
+      border: 1px solid rgba(44, 211, 232, 0.4);
     }
 
     /* Interactive Gizmo Simulator */
@@ -1227,9 +1242,9 @@
     }
 
     .sim-btn.active {
-      background: var(--accent-orange);
-      color: var(--bg-recessed);
-      border-color: var(--accent-orange);
+      background: var(--accent-red);
+      color: var(--text-white);
+      border-color: var(--accent-red);
     }
 
     .sim-floor-readout {
@@ -1237,7 +1252,7 @@
       text-align: center;
       padding: 0.42rem;
       border-radius: 6px;
-      background: var(--bg-petrol);
+      background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       font-family: var(--font-mono);
       font-weight: 600;
@@ -1275,17 +1290,17 @@
 
     .filter-chip:hover {
       color: var(--text-white);
-      border-color: var(--accent-cyan);
+      border-color: var(--accent-red);
     }
 
     .filter-chip.active {
-      background: rgba(76, 194, 217, 0.18);
-      color: var(--accent-cyan);
-      border-color: var(--accent-cyan);
+      background: rgba(255, 46, 67, 0.16);
+      color: var(--accent-red);
+      border-color: var(--accent-red);
     }
 
     .accordion-item {
-      background: rgba(16, 40, 54, 0.76);
+      background: rgba(14, 16, 21, 0.86);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius);
       overflow: hidden;
@@ -1311,13 +1326,13 @@
     }
 
     .accordion-trigger:hover {
-      background: rgba(76, 194, 217, 0.07);
+      background: rgba(255, 255, 255, 0.03);
     }
 
     .accordion-chevron {
       width: 18px;
       height: 18px;
-      color: var(--accent-cyan);
+      color: var(--accent-red);
       transition: transform 0.22s ease;
       flex-shrink: 0;
     }
@@ -1342,7 +1357,7 @@
 
     .accordion-body {
       padding: 0 1.2rem 1.15rem;
-      border-top: 1px solid rgba(76, 194, 217, 0.14);
+      border-top: 1px solid var(--border-subtle);
       padding-top: 0.9rem;
       display: flex;
       flex-direction: column;
@@ -1356,7 +1371,7 @@
       position: fixed;
       inset: 0;
       z-index: 200;
-      background: rgba(7, 16, 24, 0.94);
+      background: rgba(4, 5, 7, 0.95);
       backdrop-filter: blur(8px);
       align-items: center;
       justify-content: center;
@@ -1372,13 +1387,13 @@
       width: 100%;
       max-width: 1180px;
       max-height: 92vh;
-      background: var(--bg-navy);
+      background: var(--bg-base);
       border: 1px solid var(--border-strong);
       border-radius: 12px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
     }
 
     .lightbox-top {
@@ -1387,7 +1402,7 @@
       justify-content: space-between;
       gap: 1rem;
       padding: 0.85rem 1.2rem;
-      background: var(--bg-petrol);
+      background: var(--bg-surface);
       border-bottom: 1px solid var(--border-subtle);
     }
 
@@ -1418,8 +1433,8 @@
     }
 
     .lightbox-close:hover {
-      border-color: var(--accent-orange);
-      color: var(--accent-orange);
+      border-color: var(--accent-red);
+      color: var(--accent-red);
     }
 
     .lightbox-stage {
@@ -1447,7 +1462,7 @@
       justify-content: space-between;
       gap: 0.75rem;
       padding: 0.75rem 1.2rem;
-      background: var(--bg-petrol);
+      background: var(--bg-surface);
       border-top: 1px solid var(--border-subtle);
     }
 
@@ -1489,12 +1504,12 @@
       z-index: 220;
       padding: 0.6rem 1rem;
       border-radius: 8px;
-      background: var(--bg-navy);
-      border: 1px solid var(--accent-cyan);
+      background: var(--bg-base);
+      border: 1px solid var(--accent-red);
       color: var(--text-white);
       font-family: var(--font-mono);
       font-size: 0.8rem;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
       display: flex;
       align-items: center;
       gap: 0.5rem;
@@ -1513,7 +1528,7 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--accent-orange);
+      background: var(--accent-cyan);
     }
 
     /* Responsive Breakpoints */
@@ -1537,7 +1552,7 @@
         bottom: 0;
         width: 285px;
         max-height: 100vh;
-        background: var(--bg-navy);
+        background: var(--bg-base);
         border-right: 1px solid var(--border-subtle);
         padding: 1.25rem;
         z-index: 115;
@@ -1593,8 +1608,16 @@
       <div class="brand-group">
         <button id="menuBtn" class="menu-btn" type="button" aria-label="Toggle table of contents" aria-expanded="false">☰</button>
         <a href="#top" class="brand-link">
+          <!-- Emblema oficial Insane Studio (espiral roja + calavera) -->
+          <svg class="brand-emblem" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M32 16a7 7 0 1 1-7 7 12 12 0 1 1 12 12" stroke="#FF2E43" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="32" cy="23" r="2.6" fill="#FF2E43"/>
+            <path d="M18 35l4 10h20l4-10-6 4-4-2-4 2-4-2-4 2-6-4z" fill="#F5F5F7"/>
+            <circle cx="26" cy="40" r="2.5" fill="#08090C"/>
+            <circle cx="38" cy="40" r="2.5" fill="#08090C"/>
+          </svg>
           <span class="brand-white">MODULAR</span>
-          <span class="brand-orange">BUILD TOOL</span>
+          <span class="brand-red">BUILD TOOL</span>
           <span class="brand-ver">1.0</span>
         </a>
       </div>
@@ -1612,7 +1635,7 @@
         <div id="searchDropdown" class="search-dropdown" role="listbox" aria-label="Search results"></div>
       </div>
 
-      <div class="topbar-meta">Blueprint Documentation · UE 5.7</div>
+      <div class="topbar-meta">Insane Studio · UE 5.7 Docs</div>
     </div>
   </header>
 
@@ -1638,12 +1661,12 @@
             <li><a href="#sec-7" class="toc-link"><span class="toc-num">07</span><span>Troubleshooting &amp; FAQ</span></a></li>
           </ul>
         </nav>
-        <div class="sidebar-note">Blueprint Documentation · UE 5.7</div>
+        <div class="sidebar-note">Insane Studio · Blueprint Docs · UE 5.7</div>
       </div>
 
       <div class="sidebar-rule">
         <div class="sidebar-rule-title">v1.0 Core Rule</div>
-        Keep <strong>one DataAsset per modular kit</strong> and assign a unique <code class="code-chip orange" data-copy="PieceId">PieceId</code> to every variant inside the same category.
+        Keep <strong>one DataAsset per modular kit</strong> and assign a unique <code class="code-chip red" data-copy="PieceId">PieceId</code> to every variant inside the same category.
       </div>
     </aside>
 
@@ -1654,10 +1677,11 @@
       <section class="hero reticle" aria-label="ModularBuildTool Overview">
         <div class="hero-grid">
           <div>
+            <div class="hero-kicker">Insane Studio · Built From What They Doubted</div>
             <div class="hero-title-row">
               <h1 class="hero-title">
                 <span class="t-white">MODULAR</span>
-                <span class="t-orange">BUILD TOOL</span>
+                <span class="t-red">BUILD TOOL</span>
               </h1>
               <span class="hero-version" aria-label="Version 1.0">1.0</span>
             </div>
@@ -1671,7 +1695,6 @@
               <a href="#sec-4" class="btn-secondary">Tools &amp; Shortcuts</a>
             </div>
 
-            <!-- Pure White Flat Technical Badges (Version-agnostic hero row) -->
             <div class="hero-badges">
               <span class="badge-white">C++</span>
               <span class="badge-white">HISM</span>
@@ -1697,18 +1720,18 @@
             <svg viewBox="0 0 520 390" role="img" aria-label="Isometric two-story greybox blockout building with translucent cyan wireframe ghost preview">
               <defs>
                 <pattern id="greyChecker" width="16" height="16" patternUnits="userSpaceOnUse">
-                  <rect width="16" height="16" fill="#7D8690" />
-                  <rect width="8" height="8" fill="#929BA5" />
-                  <rect x="8" y="8" width="8" height="8" fill="#929BA5" />
+                  <rect width="16" height="16" fill="#5F6772" />
+                  <rect width="8" height="8" fill="#737C88" />
+                  <rect x="8" y="8" width="8" height="8" fill="#737C88" />
                 </pattern>
                 <pattern id="greyCheckerDark" width="16" height="16" patternUnits="userSpaceOnUse">
-                  <rect width="16" height="16" fill="#55606B" />
-                  <rect width="8" height="8" fill="#63707D" />
-                  <rect x="8" y="8" width="8" height="8" fill="#63707D" />
+                  <rect width="16" height="16" fill="#3D444E" />
+                  <rect width="8" height="8" fill="#4B535E" />
+                  <rect x="8" y="8" width="8" height="8" fill="#4B535E" />
                 </pattern>
                 <linearGradient id="ghostCyanFill" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#4CC2D9" stop-opacity="0.34" />
-                  <stop offset="100%" stop-color="#4CC2D9" stop-opacity="0.12" />
+                  <stop offset="0%" stop-color="#2CD3E8" stop-opacity="0.32" />
+                  <stop offset="100%" stop-color="#2CD3E8" stop-opacity="0.1" />
                 </linearGradient>
                 <filter id="cyanBloom" x="-30%" y="-30%" width="160%" height="160%">
                   <feGaussianBlur stdDeviation="3" result="blur" />
@@ -1719,9 +1742,8 @@
                 </filter>
               </defs>
 
-              <!-- Drafting Floorplan Grid -->
-              <g stroke="#4CC2D9" stroke-opacity="0.2" stroke-width="1">
-                <path d="M40 265 L260 140 L480 265 L260 382 Z" fill="rgba(16,40,54,0.38)" />
+              <g stroke="#2CD3E8" stroke-opacity="0.18" stroke-width="1">
+                <path d="M40 265 L260 140 L480 265 L260 382 Z" fill="rgba(14,16,21,0.55)" />
                 <line x1="95" y1="234" x2="315" y2="353" />
                 <line x1="150" y1="202" x2="370" y2="324" />
                 <line x1="205" y1="171" x2="425" y2="295" />
@@ -1730,50 +1752,44 @@
                 <line x1="315" y1="171" x2="95" y2="295" />
               </g>
 
-              <!-- Ground Floor Slab -->
-              <polygon points="110,260 260,175 410,260 260,345" fill="url(#greyChecker)" stroke="#48535E" stroke-width="1.2" />
-              <polygon points="110,260 260,345 260,356 110,271" fill="#505A64" />
-              <polygon points="260,345 410,260 410,271 260,356" fill="#3C4650" />
+              <polygon points="110,260 260,175 410,260 260,345" fill="url(#greyChecker)" stroke="#383F48" stroke-width="1.2" />
+              <polygon points="110,260 260,345 260,356 110,271" fill="#3A414A" />
+              <polygon points="260,345 410,260 410,271 260,356" fill="#2A3038" />
 
-              <!-- Back-Left & Back-Right Walls (Floor 0) -->
-              <polygon points="110,260 260,175 260,96 110,181" fill="#6F7984" stroke="#48535E" stroke-width="1" />
-              <polygon points="260,175 410,260 410,181 260,96" fill="#58636E" stroke="#48535E" stroke-width="1" />
-              <polygon points="300,144 340,167 340,196 300,173" fill="#0B1620" stroke="#48535E" stroke-width="1.2" />
-              <polygon points="195,172 225,155 225,196 195,213" fill="#0B1620" stroke="#48535E" stroke-width="1.2" />
+              <polygon points="110,260 260,175 260,96 110,181" fill="#525B66" stroke="#383F48" stroke-width="1" />
+              <polygon points="260,175 410,260 410,181 260,96" fill="#414953" stroke="#383F48" stroke-width="1" />
+              <polygon points="300,144 340,167 340,196 300,173" fill="#08090C" stroke="#383F48" stroke-width="1.2" />
+              <polygon points="195,172 225,155 225,196 195,213" fill="#08090C" stroke="#383F48" stroke-width="1.2" />
 
-              <!-- Second Floor Slab -->
-              <polygon points="110,181 260,96 410,181 260,266" fill="url(#greyChecker)" opacity="0.96" stroke="#48535E" stroke-width="1.2" />
-              <polygon points="215,204 260,178 310,206 265,232" fill="#0B1620" stroke="#48535E" stroke-width="1.2" />
-              <polygon points="110,181 260,266 260,276 110,191" fill="#55606B" />
-              <polygon points="260,266 410,181 410,191 260,276" fill="#3E4852" />
+              <polygon points="110,181 260,96 410,181 260,266" fill="url(#greyChecker)" opacity="0.96" stroke="#383F48" stroke-width="1.2" />
+              <polygon points="215,204 260,178 310,206 265,232" fill="#08090C" stroke="#383F48" stroke-width="1.2" />
+              <polygon points="110,181 260,266 260,276 110,191" fill="#3D444E" />
+              <polygon points="260,266 410,181 410,191 260,276" fill="#2C323B" />
 
-              <!-- Upper Left Wall (Floor 1) -->
-              <polygon points="110,181 260,96 260,22 110,107" fill="#8A949E" stroke="#55606B" stroke-width="1" />
-              <polygon points="145,110 182,89 182,122 145,143" fill="#0B1620" stroke="#55606B" stroke-width="1.2" />
-              <polygon points="205,76 238,57 238,90 205,109" fill="#0B1620" stroke="#55606B" stroke-width="1.2" />
-              <polygon points="110,107 260,22 268,27 118,112" fill="#A8B0B8" />
+              <polygon points="110,181 260,96 260,22 110,107" fill="#6D7682" stroke="#3D444E" stroke-width="1" />
+              <polygon points="145,110 182,89 182,122 145,143" fill="#08090C" stroke="#3D444E" stroke-width="1.2" />
+              <polygon points="205,76 238,57 238,90 205,109" fill="#08090C" stroke="#3D444E" stroke-width="1.2" />
+              <polygon points="110,107 260,22 268,27 118,112" fill="#9AA3AE" />
 
-              <!-- Upper Right Wall (Cutaway) -->
-              <polygon points="260,96 335,139 335,65 260,22" fill="#636E7A" stroke="#48535E" stroke-width="1" />
-              <polygon points="260,22 335,65 327,70 252,27" fill="#9AA4AE" />
-              <polygon points="282,58 315,77 315,107 282,88" fill="#0B1620" stroke="#48535E" stroke-width="1.2" />
+              <polygon points="260,96 335,139 335,65 260,22" fill="#4A525C" stroke="#383F48" stroke-width="1" />
+              <polygon points="260,22 335,65 327,70 252,27" fill="#7D8692" />
+              <polygon points="282,58 315,77 315,107 282,88" fill="#08090C" stroke="#383F48" stroke-width="1.2" />
 
-              <!-- Front-Left Lower Wall -->
-              <polygon points="110,260 185,302 185,223 110,181" fill="url(#greyCheckerDark)" stroke="#3D4650" stroke-width="1" />
+              <polygon points="110,260 185,302 185,223 110,181" fill="url(#greyCheckerDark)" stroke="#2C323B" stroke-width="1" />
 
-              <!-- Warm Orange Rim Lighting (Left Edges) -->
-              <path d="M110 260 L110 107 L260 22" fill="none" stroke="#E87A24" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" />
+              <!-- Warm Red Rim Lighting (Left Edges — Insane Brand Accent) -->
+              <path d="M110 260 L110 107 L260 22" fill="none" stroke="#FF2E43" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" />
               <!-- Cool Cyan Rim Lighting (Right Edges) -->
-              <path d="M260 22 L335 65 L335 139 L410 181 L410 260" fill="none" stroke="#4CC2D9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
+              <path d="M260 22 L335 65 L335 139 L410 181 L410 260" fill="none" stroke="#2CD3E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
 
               <!-- Translucent Cyan Wireframe Ghost Preview -->
               <g class="ghost-pulse" filter="url(#cyanBloom)">
-                <polygon points="335,139 410,181 335,223 260,181" fill="url(#ghostCyanFill)" stroke="#4CC2D9" stroke-width="1.8" />
-                <polygon points="335,139 410,181 410,107 335,65" fill="url(#ghostCyanFill)" stroke="#4CC2D9" stroke-width="2" />
+                <polygon points="335,139 410,181 335,223 260,181" fill="url(#ghostCyanFill)" stroke="#2CD3E8" stroke-width="1.8" />
+                <polygon points="335,139 410,181 410,107 335,65" fill="url(#ghostCyanFill)" stroke="#2CD3E8" stroke-width="2" />
                 <polygon points="355,103 390,123 390,150 355,130" fill="none" stroke="#6CE1F2" stroke-width="1.5" stroke-dasharray="4 3" />
-                <line x1="410" y1="181" x2="442" y2="199" stroke="#E87A24" stroke-width="1.5" stroke-dasharray="4 3" />
-                <circle cx="410" cy="181" r="3.5" fill="#E87A24" />
-                <circle cx="335" cy="139" r="3.2" fill="#4CC2D9" />
+                <line x1="410" y1="181" x2="442" y2="199" stroke="#FF2E43" stroke-width="1.5" stroke-dasharray="4 3" />
+                <circle cx="410" cy="181" r="3.5" fill="#FF2E43" />
+                <circle cx="335" cy="139" r="3.2" fill="#2CD3E8" />
               </g>
             </svg>
           </div>
@@ -1799,9 +1815,9 @@
             <div class="card-kicker cyan">HISM Instancing</div>
             <p>Combines fast viewport placement with HISM instancing (<code class="code-chip" data-copy="HierarchicalInstancedStaticMeshComponent">HierarchicalInstancedStaticMeshComponent</code>) grouped per mesh inside <code class="code-chip" data-copy="ABuildStructureActor">ABuildStructureActor</code>, keeping draw calls low on complex structures.</p>
           </div>
-          <div class="card card-rim-orange">
+          <div class="card card-rim-red">
             <div class="card-kicker">Reusable Catalogs</div>
-            <p>Centralizes piece catalogs and grid dimensions inside <code class="code-chip orange" data-copy="BuildStyleDataAsset">BuildStyleDataAsset</code>, making it easy to reuse kits across actors and levels.</p>
+            <p>Centralizes piece catalogs and grid dimensions inside <code class="code-chip red" data-copy="BuildStyleDataAsset">BuildStyleDataAsset</code>, making it easy to reuse kits across actors and levels.</p>
           </div>
           <div class="card card-rim-cyan">
             <div class="card-kicker cyan">State &amp; Undo</div>
@@ -1821,7 +1837,7 @@
           </div>
           <div class="card">
             <div class="card-kicker">Kit metrics</div>
-            <p>In v1.0, global metrics (<code class="code-chip" data-copy="CellSize">CellSize</code>, <code class="code-chip" data-copy="WallHeight">WallHeight</code>, and <code class="code-chip" data-copy="FloorThickness">FloorThickness</code>) are managed manually per <code class="code-chip" data-copy="BuildStyleDataAsset">BuildStyleDataAsset</code> (with an initial helper from the default wall), so use <strong>one DataAsset per modular kit</strong> and <strong>a unique <code class="code-chip orange" data-copy="PieceId">PieceId</code> per variant</strong>.</p>
+            <p>In v1.0, global metrics (<code class="code-chip" data-copy="CellSize">CellSize</code>, <code class="code-chip" data-copy="WallHeight">WallHeight</code>, and <code class="code-chip" data-copy="FloorThickness">FloorThickness</code>) are managed manually per <code class="code-chip" data-copy="BuildStyleDataAsset">BuildStyleDataAsset</code> (with an initial helper from the default wall), so use <strong>one DataAsset per modular kit</strong> and <strong>a unique <code class="code-chip red" data-copy="PieceId">PieceId</code> per variant</strong>.</p>
           </div>
           <div class="card">
             <div class="card-kicker">Packaging</div>
@@ -1857,7 +1873,7 @@
             <div class="card-kicker">Installation</div>
             <ul class="tech-list">
               <li>Copy the <code class="code-chip" data-copy="ModularBuildTool">ModularBuildTool</code> plugin folder into your project's <code class="code-chip" data-copy="Plugins/">Plugins/</code> directory (recommended to keep kits or versions isolated) or into your engine installation's <code class="code-chip" data-copy="Plugins/">Plugins/</code> directory.</li>
-              <li>When upgrading or switching engine branches, close Unreal Editor and clear the plugin's <code class="code-chip orange" data-copy="Binaries">Binaries</code> and <code class="code-chip orange" data-copy="Intermediate">Intermediate</code> folders before compiling.</li>
+              <li>When upgrading or switching engine branches, close Unreal Editor and clear the plugin's <code class="code-chip red" data-copy="Binaries">Binaries</code> and <code class="code-chip red" data-copy="Intermediate">Intermediate</code> folders before compiling.</li>
               <li>Open the project and build the editor target (<code class="code-chip" data-copy="BuildToolHost">BuildToolHost</code> or your project) if the plugin includes C++ source.</li>
             </ul>
           </div>
@@ -1928,11 +1944,11 @@
               <div class="card-kicker">Create the Structure and Style</div>
               <label class="qs-item">
                 <input type="checkbox" class="qs-check" data-step="1" />
-                <span><strong>1.</strong> Click <code class="code-chip orange" data-copy="+ New Building">+ New Building</code> to spawn a structure actor (<code class="code-chip" data-copy="ABuildStructureActor">ABuildStructureActor</code>) in the level where HISM instances will be grouped.</span>
+                <span><strong>1.</strong> Click <code class="code-chip red" data-copy="+ New Building">+ New Building</code> to spawn a structure actor (<code class="code-chip" data-copy="ABuildStructureActor">ABuildStructureActor</code>) in the level where HISM instances will be grouped.</span>
               </label>
               <label class="qs-item">
                 <input type="checkbox" class="qs-check" data-step="2" />
-                <span><strong>2.</strong> Create and assign a style with <code class="code-chip orange" data-copy="+ New Style">+ New Style</code> (or open an existing one with <code class="code-chip" data-copy="Open">Open</code>) to link a <code class="code-chip" data-copy="BuildStyleDataAsset">BuildStyleDataAsset</code> to the structure.</span>
+                <span><strong>2.</strong> Create and assign a style with <code class="code-chip red" data-copy="+ New Style">+ New Style</code> (or open an existing one with <code class="code-chip" data-copy="Open">Open</code>) to link a <code class="code-chip" data-copy="BuildStyleDataAsset">BuildStyleDataAsset</code> to the structure.</span>
               </label>
             </div>
 
@@ -1940,7 +1956,7 @@
               <div class="card-kicker cyan">Add Pieces and Build</div>
               <label class="qs-item">
                 <input type="checkbox" class="qs-check" data-step="3" />
-                <span><strong>3.</strong> Use <code class="code-chip orange" data-copy="+ Add Piece">+ Add Piece</code> to register your base meshes (wall, door, window, and floor) in the active style.</span>
+                <span><strong>3.</strong> Use <code class="code-chip red" data-copy="+ Add Piece">+ Add Piece</code> to register your base meshes (wall, door, window, and floor) in the active style.</span>
               </label>
               <label class="qs-item">
                 <input type="checkbox" class="qs-check" data-step="4" />
@@ -2000,7 +2016,7 @@
             <div class="card-kicker cyan">Floor</div>
             <p>Places floor or ceiling slabs according to the floor height and thickness configured in the style.</p>
           </div>
-          <div class="card card-rim-orange">
+          <div class="card card-rim-red">
             <div class="card-kicker">Erase Wall / Erase Floor</div>
             <p>Remove pieces from their corresponding category without affecting the rest of the structure.</p>
           </div>
@@ -2030,35 +2046,35 @@
 
         <!-- Interactive Gizmo & Floor Simulator -->
         <div id="gizmoSim" class="card reticle" tabindex="0" aria-label="Interactive Gizmo and Floor Simulator">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:1rem;padding-bottom:0.65rem;border-bottom:1px solid rgba(76,194,217,0.16);">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:1rem;padding-bottom:0.65rem;border-bottom:1px solid var(--border-subtle);">
             <div>
               <div class="subhead" style="margin:0;color:var(--text-white);">Interactive Gizmo &amp; Floor Simulator</div>
               <div style="font-size:0.8rem;color:var(--text-muted);">Step <code class="code-chip" data-copy="ActiveFloor">ActiveFloor</code>, toggle Hide upper floors, or press <span class="keycap" style="font-size:0.72rem;padding:0.1rem 0.4rem;">R</span> while focused here.</div>
             </div>
-            <span id="simBadge" class="pill pill-orange">Wall · 0° (180° flip)</span>
+            <span id="simBadge" class="pill pill-red">Wall · 0° (180° flip)</span>
           </div>
 
           <div class="sim-grid">
             <div class="sim-canvas">
               <svg viewBox="0 0 480 265" style="width:100%;height:auto;display:block;" role="img" aria-label="Isometric floor level and rotation preview">
                 <g id="simF0">
-                  <polygon points="90,185 240,115 390,185 240,248" fill="#5D6874" stroke="#48535E" />
-                  <polygon points="90,185 240,115 240,62 90,132" fill="#6F7984" stroke="#48535E" />
-                  <polygon points="240,115 390,185 390,132 240,62" fill="#505A64" stroke="#48535E" />
+                  <polygon points="90,185 240,115 390,185 240,248" fill="#3E454F" stroke="#282E36" />
+                  <polygon points="90,185 240,115 240,62 90,132" fill="#525B66" stroke="#282E36" />
+                  <polygon points="240,115 390,185 390,132 240,62" fill="#333942" stroke="#282E36" />
                 </g>
                 <g id="simF1" style="transition:opacity 0.2s;">
-                  <polygon points="90,132 240,62 390,132 240,195" fill="#7D8690" stroke="#48535E" />
-                  <polygon points="90,132 240,62 240,18 90,88" fill="#8A949E" stroke="#55606B" />
-                  <polygon points="240,62 390,132 390,88 240,18" fill="#636E7A" stroke="#48535E" />
+                  <polygon points="90,132 240,62 390,132 240,195" fill="#5A6370" stroke="#282E36" />
+                  <polygon points="90,132 240,62 240,18 90,88" fill="#6D7682" stroke="#383F48" />
+                  <polygon points="240,62 390,132 390,88 240,18" fill="#464E59" stroke="#282E36" />
                 </g>
                 <g id="simF2" style="transition:opacity 0.2s;">
-                  <polygon points="90,88 240,18 390,88 240,150" fill="rgba(76,194,217,0.12)" stroke="#4CC2D9" stroke-dasharray="4 3" />
+                  <polygon points="90,88 240,18 390,88 240,150" fill="rgba(44,211,232,0.1)" stroke="#2CD3E8" stroke-dasharray="4 3" />
                 </g>
                 <g id="simActivePlane" transform="translate(0,0)" style="transition:transform 0.28s ease;">
-                  <polygon points="65,185 240,102 415,185 240,256" fill="rgba(76,194,217,0.08)" stroke="#4CC2D9" stroke-width="1.8" />
+                  <polygon points="65,185 240,102 415,185 240,256" fill="rgba(44,211,232,0.08)" stroke="#2CD3E8" stroke-width="1.8" />
                   <g id="simGhost" transform="translate(240,180)"></g>
                 </g>
-                <text id="simFloorTxt" x="16" y="26" fill="#4CC2D9" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">ACTIVE FLOOR: 0</text>
+                <text id="simFloorTxt" x="16" y="26" fill="#2CD3E8" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">ACTIVE FLOOR: 0</text>
               </svg>
             </div>
 
@@ -2089,7 +2105,7 @@
           </div>
         </div>
 
-        <!-- Two-Column Image Gallery: FIG 4.1 (image3.png) & FIG 4.2 (image1.png) -->
+        <!-- Two-Column Image Gallery: ../images/image3.png & ../images/image1.png -->
         <div class="grid-2">
           <figure class="doc-figure reticle" data-fig-index="2">
             <div class="fig-meta">
@@ -2140,7 +2156,7 @@
           BuildStyleDataAsset centralizes the grid dimensions and mesh catalog for a modular kit. In version 1.0, the core rule is to keep one DataAsset per modular kit to avoid scale or height conflicts between pieces.
         </p>
 
-        <div class="card card-rim-orange">
+        <div class="card card-rim-red">
           <div class="card-kicker">Core Rule (v1.0)</div>
           <p>Keep <strong>one DataAsset per modular kit</strong> to avoid scale or height conflicts between pieces.</p>
         </div>
@@ -2160,17 +2176,17 @@
                 <tr>
                   <td><code class="code-chip" data-copy="CellSize">CellSize</code></td>
                   <td>Grid cell size in world units.</td>
-                  <td><span class="pill pill-orange">Manual</span></td>
+                  <td><span class="pill pill-red">Manual</span></td>
                 </tr>
                 <tr>
                   <td><code class="code-chip" data-copy="WallHeight">WallHeight</code></td>
                   <td>Standard floor or wall height.</td>
-                  <td><span class="pill pill-orange">Manual</span></td>
+                  <td><span class="pill pill-red">Manual</span></td>
                 </tr>
                 <tr>
                   <td><code class="code-chip" data-copy="FloorThickness">FloorThickness</code></td>
                   <td>Thickness of floor or ceiling slabs.</td>
-                  <td><span class="pill pill-orange">Manual</span></td>
+                  <td><span class="pill pill-red">Manual</span></td>
                 </tr>
                 <tr>
                   <td><code class="code-chip" data-copy="RecalculateMetricsFromDefaultWall">RecalculateMetricsFromDefaultWall</code></td>
@@ -2195,8 +2211,8 @@
               </thead>
               <tbody>
                 <tr>
-                  <td><code class="code-chip orange" data-copy="PieceId">PieceId</code></td>
-                  <td><span class="pill pill-orange">Required for Variants</span></td>
+                  <td><code class="code-chip red" data-copy="PieceId">PieceId</code></td>
+                  <td><span class="pill pill-red">Required for Variants</span></td>
                   <td>Required unique identifier when multiple variants exist within the same category (if left as <code class="code-chip" data-copy="None">None</code>, the system falls back to the default piece).</td>
                 </tr>
                 <tr>
@@ -2271,11 +2287,11 @@
             </ul>
           </div>
 
-          <div class="card card-rim-orange">
+          <div class="card card-rim-red">
             <div class="card-kicker">Known Limitations in v1.0</div>
             <ul class="tech-list">
-              <li><strong>Manual metrics:</strong> automatic metric recalculation based on geometric mesh complexity is not included in v1.0; <code class="code-chip orange" data-copy="CellSize">CellSize</code>, <code class="code-chip orange" data-copy="WallHeight">WallHeight</code>, and <code class="code-chip orange" data-copy="FloorThickness">FloorThickness</code> are configured manually per style (using <code class="code-chip" data-copy="RecalculateMetricsFromDefaultWall">RecalculateMetricsFromDefaultWall</code> only as an initial reference).</li>
-              <li><strong><code class="code-chip orange" data-copy="PieceId">PieceId</code> dependency for variants:</strong> when multiple pieces share the same category and any entry leaves <code class="code-chip orange" data-copy="PieceId">PieceId</code> as <code class="code-chip" data-copy="None">None</code>, the editor falls back to the default piece instead of selecting the expected variant.</li>
+              <li><strong>Manual metrics:</strong> automatic metric recalculation based on geometric mesh complexity is not included in v1.0; <code class="code-chip red" data-copy="CellSize">CellSize</code>, <code class="code-chip red" data-copy="WallHeight">WallHeight</code>, and <code class="code-chip red" data-copy="FloorThickness">FloorThickness</code> are configured manually per style (using <code class="code-chip" data-copy="RecalculateMetricsFromDefaultWall">RecalculateMetricsFromDefaultWall</code> only as an initial reference).</li>
+              <li><strong><code class="code-chip red" data-copy="PieceId">PieceId</code> dependency for variants:</strong> when multiple pieces share the same category and any entry leaves <code class="code-chip red" data-copy="PieceId">PieceId</code> as <code class="code-chip" data-copy="None">None</code>, the editor falls back to the default piece instead of selecting the expected variant.</li>
               <li><strong>Non-standard pivots:</strong> meshes exported with offset axes or pivots require enabling <code class="code-chip" data-copy="bAutoAlignBounds">bAutoAlignBounds</code> or manually compensating with <code class="code-chip" data-copy="LocalOffset">LocalOffset</code>.</li>
             </ul>
           </div>
@@ -2312,7 +2328,7 @@
             <div class="accordion-panel">
               <div class="accordion-inner">
                 <div class="accordion-body">
-                  <p><span class="pill pill-orange" style="margin-right:0.45rem;">Common cause</span> The style's global metrics do not match the mesh's actual dimensions, or pieces from different kits are mixed together.</p>
+                  <p><span class="pill pill-red" style="margin-right:0.45rem;">Common cause</span> The style's global metrics do not match the mesh's actual dimensions, or pieces from different kits are mixed together.</p>
                   <p><span class="pill pill-cyan" style="margin-right:0.45rem;">Solution</span> Manually check and adjust <code class="code-chip" data-copy="CellSize">CellSize</code>, <code class="code-chip" data-copy="WallHeight">WallHeight</code>, and <code class="code-chip" data-copy="FloorThickness">FloorThickness</code> in your <code class="code-chip" data-copy="BuildStyleDataAsset">BuildStyleDataAsset</code> (you can use <code class="code-chip" data-copy="RecalculateMetricsFromDefaultWall">RecalculateMetricsFromDefaultWall</code> as a starting point). If pieces come from sets with different measurements, separate them into another DataAsset.</p>
                 </div>
               </div>
@@ -2327,8 +2343,8 @@
             <div class="accordion-panel">
               <div class="accordion-inner">
                 <div class="accordion-body">
-                  <p><span class="pill pill-orange" style="margin-right:0.45rem;">Common cause</span> Multiple entries within the same category leave <code class="code-chip orange" data-copy="PieceId">PieceId</code> empty (<code class="code-chip" data-copy="None">None</code>) or duplicated.</p>
-                  <p><span class="pill pill-cyan" style="margin-right:0.45rem;">Solution</span> Assign a <strong>unique</strong> <code class="code-chip orange" data-copy="PieceId">PieceId</code> to each variant inside <code class="code-chip" data-copy="FBuildPieceDefinition">FBuildPieceDefinition</code> (for example, <code class="code-chip" data-copy="Wall_A">Wall_A</code>, <code class="code-chip" data-copy="Wall_B">Wall_B</code>) and save the DataAsset.</p>
+                  <p><span class="pill pill-red" style="margin-right:0.45rem;">Common cause</span> Multiple entries within the same category leave <code class="code-chip red" data-copy="PieceId">PieceId</code> empty (<code class="code-chip" data-copy="None">None</code>) or duplicated.</p>
+                  <p><span class="pill pill-cyan" style="margin-right:0.45rem;">Solution</span> Assign a <strong>unique</strong> <code class="code-chip red" data-copy="PieceId">PieceId</code> to each variant inside <code class="code-chip" data-copy="FBuildPieceDefinition">FBuildPieceDefinition</code> (for example, <code class="code-chip" data-copy="Wall_A">Wall_A</code>, <code class="code-chip" data-copy="Wall_B">Wall_B</code>) and save the DataAsset.</p>
                 </div>
               </div>
             </div>
@@ -2342,7 +2358,7 @@
             <div class="accordion-panel">
               <div class="accordion-inner">
                 <div class="accordion-body">
-                  <p><span class="pill pill-orange" style="margin-right:0.45rem;">Common cause</span> The mesh was exported from your 3D software with a different pivot or forward axis than the grid expects.</p>
+                  <p><span class="pill pill-red" style="margin-right:0.45rem;">Common cause</span> The mesh was exported from your 3D software with a different pivot or forward axis than the grid expects.</p>
                   <p><span class="pill pill-cyan" style="margin-right:0.45rem;">Solution</span> Check <code class="code-chip" data-copy="bAutoAlignBounds">bAutoAlignBounds</code> and use <code class="code-chip" data-copy="LocalOffset">LocalOffset</code> in the piece definition to adjust position, rotation, or scale without re-exporting the mesh.</p>
                 </div>
               </div>
@@ -2351,13 +2367,13 @@
 
           <div class="accordion-item" data-faq-cat="Shortcuts">
             <button type="button" class="accordion-trigger" aria-expanded="false">
-              <span>The <code class="code-chip orange" data-copy="R">R</code> key does not appear to do anything</span>
+              <span>The <code class="code-chip red" data-copy="R">R</code> key does not appear to do anything</span>
               <svg class="accordion-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
             </button>
             <div class="accordion-panel">
               <div class="accordion-inner">
                 <div class="accordion-body">
-                  <p><span class="pill pill-orange" style="margin-right:0.45rem;">Common cause</span> The Viewport does not have keyboard focus, or the selected piece is completely symmetrical.</p>
+                  <p><span class="pill pill-red" style="margin-right:0.45rem;">Common cause</span> The Viewport does not have keyboard focus, or the selected piece is completely symmetrical.</p>
                   <p><span class="pill pill-cyan" style="margin-right:0.45rem;">Solution</span> Click inside the Viewport before pressing <span class="keycap">R</span>, and remember that walls, doors, and windows flip <strong>180°</strong> (if the mesh is symmetrical on both sides, no visual change will be noticeable), while floors rotate <strong>90°</strong>.</p>
                 </div>
               </div>
@@ -2371,7 +2387,7 @@
   <!-- Footer -->
   <footer class="footer">
     <div class="footer-inner">
-      <span>ModularBuildTool v1.0 · Unreal Engine 5.7 Editor Mode Documentation</span>
+      <span>Insane Studio · ModularBuildTool v1.0 · Unreal Engine 5.7 Editor Mode Documentation</span>
       <a href="#top" class="btn-secondary" style="padding:0.42rem 0.9rem;font-size:0.82rem;">↑ Back to top</a>
     </div>
   </footer>
@@ -2382,7 +2398,7 @@
       <div class="lightbox-top">
         <div>
           <div id="lbTitle" class="lightbox-title">FIG 2.1</div>
-          <div id="lbMeta" class="lightbox-meta">images/image5.png</div>
+          <div id="lbMeta" class="lightbox-meta">../images/image5.png</div>
         </div>
         <button id="lbClose" class="lightbox-close" type="button" aria-label="Close lightbox">✕</button>
       </div>
@@ -2409,7 +2425,6 @@
     (function () {
       'use strict';
 
-      // Toast helper
       const toastEl = document.getElementById('toast');
       const toastText = document.getElementById('toastText');
       let toastTimer = null;
@@ -2422,7 +2437,6 @@
         toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1900);
       }
 
-      // Click-to-copy chips
       function copyText(value) {
         try {
           const ta = document.createElement('textarea');
@@ -2448,7 +2462,6 @@
         });
       });
 
-      // Reading Progress Bar & IntersectionObserver Scroll-Spy
       const progressFill = document.getElementById('progressFill');
       const sections = Array.from(document.querySelectorAll('section.doc-section'));
       const tocLinks = Array.from(document.querySelectorAll('.toc-link'));
@@ -2472,7 +2485,6 @@
         sections.forEach(s => observer.observe(s));
       }
 
-      // Mobile Sidebar Drawer
       const sidebar = document.getElementById('sidebar');
       const backdrop = document.getElementById('sidebarBackdrop');
       const menuBtn = document.getElementById('menuBtn');
@@ -2487,7 +2499,6 @@
       backdrop?.addEventListener('click', () => setDrawer(false));
       tocLinks.forEach(l => l.addEventListener('click', () => setDrawer(false)));
 
-      // Live Search
       const searchInput = document.getElementById('searchInput');
       const searchClear = document.getElementById('searchClear');
       const searchDropdown = document.getElementById('searchDropdown');
@@ -2537,7 +2548,6 @@
         }
       });
 
-      // Quick Start Checklist with localStorage
       const STORAGE_KEY = 'mbt_v1_quickstart_checks';
       const qsChecks = Array.from(document.querySelectorAll('.qs-check'));
       const qsCount = document.getElementById('qsCount');
@@ -2572,7 +2582,6 @@
         updateQS(true);
       });
 
-      // Interactive Gizmo & Floor Simulator
       let simFloor = 0;
       let simTool = 'Wall';
       let simAngle = 0;
@@ -2602,16 +2611,16 @@
 
         if (simGhost) {
           if (simTool === 'Floor') {
-            simGhost.innerHTML = `<polygon points="0,-24 44,0 0,24 -44,0" fill="rgba(76,194,217,0.28)" stroke="#6CE1F2" stroke-width="2" transform="rotate(${simAngle})" />`;
+            simGhost.innerHTML = `<polygon points="0,-24 44,0 0,24 -44,0" fill="rgba(44,211,232,0.25)" stroke="#6CE1F2" stroke-width="2" transform="rotate(${simAngle})" />`;
           } else {
             const flip = (simAngle % 360 === 180) ? -1 : 1;
             const hole = simTool === 'Door'
-              ? '<rect x="-10" y="-26" width="20" height="26" fill="#0B1620" stroke="#4CC2D9" stroke-width="1.5" />'
-              : (simTool === 'Window' ? '<rect x="-14" y="-26" width="28" height="16" fill="#0B1620" stroke="#4CC2D9" stroke-width="1.5" />' : '');
+              ? '<rect x="-10" y="-26" width="20" height="26" fill="#050608" stroke="#2CD3E8" stroke-width="1.5" />'
+              : (simTool === 'Window' ? '<rect x="-14" y="-26" width="28" height="16" fill="#050608" stroke="#2CD3E8" stroke-width="1.5" />' : '');
             simGhost.innerHTML = `<g transform="scale(${flip},1)">
-              <rect x="-34" y="-36" width="68" height="36" fill="rgba(76,194,217,0.28)" stroke="#6CE1F2" stroke-width="2" />
+              <rect x="-34" y="-36" width="68" height="36" fill="rgba(44,211,232,0.24)" stroke="#6CE1F2" stroke-width="2" />
               ${hole}
-              <polygon points="-6,-18 8,-25 8,-11" fill="#E87A24" />
+              <polygon points="-6,-18 8,-25 8,-11" fill="#FF2E43" />
             </g>`;
           }
         }
@@ -2643,7 +2652,6 @@
         }
       });
 
-      // FAQ Accordions & Filter Chips
       const faqItems = Array.from(document.querySelectorAll('#faqList .accordion-item'));
       faqItems.forEach(item => {
         const trigger = item.querySelector('.accordion-trigger');
@@ -2664,7 +2672,6 @@
         });
       });
 
-      // Image Graceful Fallback & Lightbox Modal
       const figImgs = Array.from(document.querySelectorAll('.doc-figure img'));
       const gallery = figImgs.map(img => ({
         src: img.getAttribute('data-fig-path'),
@@ -2730,7 +2737,6 @@
       document.getElementById('lbNext')?.addEventListener('click', () => openLightbox(lbIndex + 1));
       lightbox?.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
 
-      // Global Keyboard Shortcuts
       document.addEventListener('keydown', (e) => {
         if (lightbox?.classList.contains('open')) {
           if (e.key === 'Escape') closeLightbox();
